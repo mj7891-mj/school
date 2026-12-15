@@ -1,0 +1,71 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 拾光</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/tpl.css' %}">
+</head>
+<body>
+<div class="login">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <section class="login-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
+          <path d="M24 5 6 15v18l18 10 18-10V15L24 5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M24 15v12M18 21h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span>拾光</span>
+      </div>
+      <h1>让每一件丢失的东西<br>都有回家的路</h1>
+      <p class="login-slogan">校园失物招领与二手交易平台 · 实名认证 · 全程留痕</p>
+      <ul class="login-points">
+        <li><i class="dot"></i>发布登记：丢失、拾获统一登记，审核后展示</li>
+        <li><i class="dot d2"></i>认领审批：凭证核对 + 双方确认交接</li>
+        <li><i class="dot d3"></i>交易留痕：订单状态机与操作日志可追溯</li>
+        <li><i class="dot d4"></i>违规可处置：举报、下架、封禁与申诉闭环</li>
+      </ul>
+      <div class="login-metrics">
+        <div><b>6</b><span>核心指标</span></div>
+        <div><b>5</b><span>状态机</span></div>
+        <div><b>8</b><span>业务模块</span></div>
+      </div>
+    </section>
+    <section class="login-form">
+      <div class="login-form-head">
+        <h2>欢迎回来</h2>
+        <p>使用学号或用户名登录，连续 5 次失败将锁定 15 分钟</p>
+      </div>
+      {% if messages %}
+      <div class="flash-wrap" style="padding:0;margin-top:14px">
+        {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+      </div>
+      {% endif %}
+      <form method="post" action="{% url 'login' %}" style="margin-top:18px">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+        {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+        <label class="field">
+          <span>学号 / 用户名</span>
+          {{ form.username }}
+        </label>
+        <label class="field">
+          <span>密码</span>
+          {{ form.password }}
+        </label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" {% if locked %}disabled{% endif %}>
+          {% if locked %}账号已暂时锁定{% else %}登录{% endif %}
+        </button>
+      </form>
+      <div class="toolbar" style="margin-top:16px;justify-content:space-between">
+        <a href="{% url 'register' %}">没有账号？立即注册</a>
+        <a href="{% url 'password_reset' %}">忘记密码</a>
+      </div>
+      <p class="hint" style="margin-top:14px">演示账号：admin / admin12345 · student1 / student12345</p>
+    </section>
+  </div>
+</div>
+</body>
+</html>

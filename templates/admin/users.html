@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}用户管理{% endblock %}
+{% block page_title %}用户管理{% endblock %}
+{% block page_sub %}查看注册用户与发布量，可封禁 / 解封违规账号{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>编号</th><th>用户名</th><th>角色</th><th>校区</th><th>发布数</th><th>注册时间</th><th>状态</th><th style="width:140px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.u.id }}</td>
+          <td class="tbl-title">{{ r.u.name }}</td>
+          <td>
+            {% if r.u.role == 'admin' %}
+            <span class="pill pill-approved">管理员</span>
+            {% else %}
+            <span class="pill pill-neutral">普通用户</span>
+            {% endif %}
+          </td>
+          <td>{{ r.u.campus|default:"—" }}</td>
+          <td>{{ r.post_count }}</td>
+          <td>{{ r.u.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if r.u.banned %}
+            <span class="pill pill-removed">已封禁</span>
+            {% else %}
+            <span class="pill pill-completed">正常</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.u.role != 'admin' %}
+            <form class="inline-form" method="post" action="{% url 'admin_ban' r.u.id %}">
+              {% csrf_token %}
+              {% if r.u.banned %}
+              <button class="btn btn-ok btn-sm" type="submit">解除封禁</button>
+              {% else %}
+              <button class="btn btn-danger btn-sm" type="submit">封禁账号</button>
+              {% endif %}
+            </form>
+            {% else %}
+            <span class="chip">不可封禁</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty"><p>暂无用户</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

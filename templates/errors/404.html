@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · 页面不存在</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/tpl.css' %}">
+</head>
+<body>
+<div class="login">
+  <div class="login-bg"></div>
+  <div class="card card-pad" style="max-width:460px;text-align:center;position:relative;z-index:2">
+    <div style="font-size:52px;font-weight:700;color:#4f46e5">404</div>
+    <h2 style="margin:8px 0">页面走丢了</h2>
+    <p class="hint">你访问的内容可能已被删除、关闭或从未存在。</p>
+    <div class="toolbar" style="justify-content:center;margin-top:18px">
+      <a class="btn btn-primary" href="/">返回首页</a>
+      <a class="btn btn-ghost" href="/lost-found/">看看失物信息</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

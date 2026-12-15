@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}数据看板{% endblock %}
+{% block page_title %}数据看板{% endblock %}
+{% block page_sub %}发布趋势、认领漏斗与成交情况一眼看完{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">信息总量</div>
+    <div class="kpi-value">{{ kpi.total_posts }}<small>条</small></div>
+    <div class="kpi-note">近 7 天新增 {{ kpi.week_posts }} 条</div>
+  </div>
+  <div class="kpi k2">
+    <div class="kpi-label">寻找中信息</div>
+    <div class="kpi-value">{{ kpi.open_items }}<small>条</small></div>
+    <div class="kpi-note">等待认领的失物与招领</div>
+  </div>
+  <div class="kpi k3">
+    <div class="kpi-label">累计成交额</div>
+    <div class="kpi-value">¥{{ kpi.turnover }}</div>
+    <div class="kpi-note">已完成订单 {{ kpi.orders_completed }} 笔</div>
+  </div>
+  <div class="kpi k4">
+    <div class="kpi-label">认领成功率</div>
+    <div class="kpi-value">{{ kpi.claim_rate }}<small>%</small></div>
+    <div class="kpi-note">按已完成认领统计</div>
+  </div>
+  <div class="kpi k5">
+    <div class="kpi-label">在售商品</div>
+    <div class="kpi-value">{{ kpi.on_sale }}<small>件</small></div>
+    <div class="kpi-note">已售出 {{ kpi.sold_goods }} 件</div>
+  </div>
+  {% if kpi.pending_reports is not None %}
+  <div class="kpi k4">
+    <div class="kpi-label">待审举报</div>
+    <div class="kpi-value">{{ kpi.pending_reports }}<small>条</small></div>
+    <div class="kpi-note"><a href="{% url 'admin_reports' %}">去处理 →</a></div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>近 14 天发布趋势</h3>
+        <p>每日新增失物信息与二手商品数量</p>
+      </div>
+      <div class="chart-legend">
+        <span><i style="background:#6366f1"></i>失物招领</span>
+        <span><i style="background:#0d9488"></i>二手商品</span>
+      </div>
+    </div>
+    <div class="card-pad">
+      <div class="bars">
+        {% for t in trend %}
+        <div class="bar-col" title="{{ t.label }}　失物 {{ t.items }} 条 / 商品 {{ t.goods }} 条">
+          <div class="bar-stack">
+            <i class="b1" style="height:{{ t.h_items }}%"></i>
+            <i class="b2" style="height:{{ t.h_goods }}%"></i>
+          </div>
+          <span>{{ t.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>品类分布 Top 6</h3>
+        <p>失物信息与二手商品合并统计</p>
+      </div>
+    </div>
+    <div class="card-pad">
+      {% for c in categories %}
+      <div class="rank-row">
+        <div class="rank-top"><span>{{ c.label }}</span><em>{{ c.value }} 条</em></div>
+        <div class="rank-bar"><i style="width:{{ c.pct }}%"></i></div>
+      </div>
+      {% empty %}
+      <div class="empty"><p>暂无分类数据</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2b" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>认领转化漏斗</h3>
+        <p>申请 → 通过 → 完成交接</p>
+      </div>
+    </div>
+    <div class="card-pad">
+      <div class="funnel">
+        {% for f in funnel %}
+        <div class="funnel-row">
+          <div class="fr-top"><b>{{ f.label }}</b><span>{{ f.value }} 条 · {{ f.pct }}%</span></div>
+          <div class="fr-bar"><i style="width:{{ f.pct }}%"></i></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>最近动态</h3>
+        <p>发布与成交实时记录</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'items' %}">看全部</a>
+    </div>
+    <div class="card-pad">
+      <div class="activity-list">
+        {% for a in activities %}
+        <div class="act-item">
+          <i class="act-dot {{ a.kind }}"></i>
+          <div>
+            <div class="act-text">{{ a.text }}</div>
+            <div class="act-time">{{ a.at|date:"m-d H:i" }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty"><p>还没有动态</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

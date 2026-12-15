@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}搜索结果{% endblock %}
+{% block page_title %}搜索结果{% endblock %}
+{% block page_sub %}{% if q %}关键词「{{ q }}」共 {{ total }} 条结果{% else %}输入关键词搜索失物信息与二手商品{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'global_search' %}">
+    <div class="search"><input type="text" name="q" value="{{ q }}" placeholder="搜索标题、描述、地点"></div>
+    <select class="select" name="scope">
+      <option value="all" {% if scope == 'all' %}selected{% endif %}>全部</option>
+      <option value="item" {% if scope == 'item' %}selected{% endif %}>失物信息</option>
+      <option value="product" {% if scope == 'product' %}selected{% endif %}>二手商品</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">搜索</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'global_search' %}">清空</a>
+  </form>
+</div>
+
+{% if results %}
+<div class="card list-card">
+  {% for r in results %}
+  <a class="list-row" href="{{ r.url }}">
+    <div class="list-main">
+      <h4>
+        {% if r.kind == 'item' %}
+        <span class="pill pill-{{ r.obj.type }}">{{ r.obj.get_type_display }}</span>
+        {% else %}
+        <span class="pill pill-neutral">商品</span>
+        {% endif %}
+        {{ r.obj.title|highlight:q }}
+        <span class="pill pill-{{ r.obj.status|pill_class }}">{{ r.obj.get_status_display }}</span>
+      </h4>
+      <p>{{ r.obj.description|highlight:q|truncatechars:100 }}</p>
+      <p class="hint">
+        {% if r.kind == 'item' %}{{ r.obj.category.name }} · {{ r.obj.campus }} · {{ r.obj.location }}
+        {% else %}{{ r.obj.category.name }} · {{ r.obj.campus }} · ￥{{ r.obj.price }}{% endif %}
+        · {{ r.obj.created_at|date:"Y-m-d" }}
+      </p>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% elif q %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-icon">🔍</div>
+    <p>没有找到「{{ q }}」相关内容，试试更短的关键词或换个条件</p>
+    {% if recommendations %}
+    <div class="grid-cards" style="margin-top:18px;text-align:left">
+      {% for row in recommendations %}
+      <a class="card post-card" href="{% if row.type %}{% url 'item_detail' row.pk %}{% else %}{% url 'product_detail' row.pk %}{% endif %}">
+        <div class="post-body">
+          <div class="post-title">{{ row.title }}</div>
+          <div class="post-foot"><span>{% if row.type %}{{ row.campus }}{% else %}￥{{ row.price }}{% endif %}</span></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card"><div class="empty"><div class="empty-icon">🔎</div><p>输入关键词开始搜索</p></div></div>
+{% endif %}
+{% endblock %}

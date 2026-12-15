@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}用户 {{ target.display_name }}{% endblock %}
+{% block page_title %}用户详情{% endblock %}
+{% block page_sub %}{{ target.display_name }} · {{ target.campus|default:'未填写校区' }}{% endblock %}
+
+{% block content %}
+<div class="grid-detail">
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div><h3>{{ target.display_name }}</h3><p>@{{ target.username }} · 注册于 {{ target.created_at|date:"Y-m-d H:i" }}</p></div>
+        <span class="pill pill-{{ target.status|pill_class }}">{{ target.get_status_display }}</span>
+      </div>
+      <div class="card-pad">
+        <div class="info-grid" style="border-top:0;padding-top:0;margin-top:0">
+          <div class="info-item"><div class="k">学号</div><div class="v">{{ target.student_no|default:'-' }}</div></div>
+          <div class="info-item"><div class="k">手机号</div><div class="v">{{ target.phone|default:'-' }}</div></div>
+          <div class="info-item"><div class="k">校区 / 院系</div><div class="v">{{ target.campus|default:'-' }} / {{ target.college|default:'-' }}</div></div>
+          <div class="info-item"><div class="k">信用分</div><div class="v">{{ target.credit_score }}</div></div>
+          <div class="info-item"><div class="k">校园认证</div><div class="v">{% if target.is_student_verified %}已认证{% else %}未认证{% endif %}</div></div>
+          <div class="info-item"><div class="k">封禁到期</div><div class="v">{{ target.banned_until|date:"Y-m-d H:i"|default:'-' }}</div></div>
+        </div>
+        {% if target.ban_reason %}<div class="flash error" style="margin-top:12px">封禁原因：{{ target.ban_reason }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>封禁记录</h3><span class="chip">{{ bans|length }} 条</span></div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>原因</th><th>操作人</th><th>开始</th><th>到期</th><th>状态</th></tr></thead>
+          <tbody>
+            {% for b in bans %}
+            <tr>
+              <td>{{ b.reason }}</td>
+              <td>{{ b.operator.display_name|default:'系统' }}</td>
+              <td>{{ b.start_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ b.end_at|date:"Y-m-d H:i"|default:'永久' }}</td>
+              <td>{% if b.is_active %}<span class="pill pill-banned">生效中</span>{% else %}<span class="pill pill-neutral">已结束</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="hint">暂无封禁记录</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h3>最近发布失物</h3></div>
+        <div class="list-card">
+          {% for it in items %}
+          <a class="list-row" href="{% url 'item_detail' it.pk %}">
+            <div class="list-main"><h4>{{ it.title }}</h4><p class="hint">{{ it.get_status_display }} · {{ it.created_at|date:"m-d" }}</p></div>
+          </a>
+          {% empty %}<div class="empty"><p>无</p></div>{% endfor %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>最近发布商品</h3></div>
+        <div class="list-card">
+          {% for p in products %}
+          <a class="list-row" href="{% url 'product_detail' p.pk %}">
+            <div class="list-main"><h4>{{ p.title }}</h4><p class="hint">{{ p.get_status_display }} · ￥{{ p.price }}</p></div>
+          </a>
+          {% empty %}<div class="empty"><p>无</p></div>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">封禁 / 解封</div>
+        {% if can_ban %}
+        <form method="post" action="{% url 'user_ban' target.pk %}">
+          {% csrf_token %}
+          <label class="field"><span>封禁天数</span><input type="number" name="days" value="30" min="1" max="3650"></label>
+          <label class="field"><span>封禁原因</span><textarea name="reason" rows="2" placeholder="必填"></textarea></label>
+          <button class="btn btn-danger btn-block" type="submit">执行封禁</button>
+        </form>
+        {% if target.status == 'banned' %}
+        <form method="post" action="{% url 'user_unban' target.pk %}" style="margin-top:10px">
+          {% csrf_token %}<button class="btn btn-ok btn-block" type="submit">解除封禁</button>
+        </form>
+        {% endif %}
+        {% else %}
+        <p class="hint">只有平台管理员可以封禁或解封用户。</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card side-card">
+      <div class="card-head"><h3>最近相关操作日志</h3></div>
+      <div class="card-pad">
+        {% for log in logs %}
+        <div class="mini-item">
+          <div class="mi-top"><span>{{ log.action }}</span><span class="chip">{{ log.created_at|date:"m-d H:i" }}</span></div>
+          <p class="hint">{{ log.actor.display_name|default:'系统' }} · {{ log.ip|default:'-' }}</p>
+        </div>
+        {% empty %}<p class="hint">暂无日志</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

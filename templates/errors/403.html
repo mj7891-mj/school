@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>403 · 无访问权限</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/tpl.css' %}">
+</head>
+<body>
+<div class="login">
+  <div class="login-bg"></div>
+  <div class="card card-pad" style="max-width:460px;text-align:center;position:relative;z-index:2">
+    <div style="font-size:52px;font-weight:700;color:#4f46e5">403</div>
+    <h2 style="margin:8px 0">没有访问权限</h2>
+    <p class="hint">你的账号角色无权访问该页面，或该内容不属于你。</p>
+    <div class="toolbar" style="justify-content:center;margin-top:18px">
+      <a class="btn btn-primary" href="/">返回首页</a>
+      <a class="btn btn-ghost" href="/accounts/login/">切换账号</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

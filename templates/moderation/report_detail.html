@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}举报 #{{ report.pk }}{% endblock %}
+{% block page_title %}举报 #{{ report.pk }}{% endblock %}
+{% block page_sub %}{{ report.get_target_type_display }} · {{ report.get_reason_type_display }} · {{ report.created_at|date:"Y-m-d H:i" }}{% endblock %}
+
+{% block content %}
+<div class="grid-detail">
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div><h3>举报内容</h3><p>举报人 {{ report.reporter.display_name }}（信用 {{ report.reporter.credit_score }}）</p></div>
+        <span class="pill pill-{{ report.status|pill_class }}">{{ report.get_status_display }}</span>
+      </div>
+      <div class="card-pad">
+        <div class="desc-block">{{ report.description|default:'无补充说明' }}</div>
+        {% if report.images.all %}
+        <div class="tag-row" style="margin-top:12px">
+          {% for img in report.images.all %}<img src="{{ img.image.url }}" alt="凭证" style="width:110px;height:80px;object-fit:cover;border-radius:9px">{% endfor %}
+        </div>
+        {% endif %}
+        <div class="info-grid">
+          <div class="info-item"><div class="k">对象类型</div><div class="v">{{ report.get_target_type_display }}</div></div>
+          <div class="info-item"><div class="k">对象编号</div><div class="v">{{ report.target_id }}</div></div>
+          <div class="info-item"><div class="k">处理人</div><div class="v">{{ report.handler.display_name|default:'未处理' }}</div></div>
+          <div class="info-item"><div class="k">处理时间</div><div class="v">{{ report.handled_at|date:"Y-m-d H:i"|default:'-' }}</div></div>
+        </div>
+        {% if report.result_remark %}
+        <div class="banner" style="margin-top:14px">处置结果：{{ report.get_result_action_display }} · {{ report.result_remark }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>被举报对象</h3>
+        {% if snapshot.url %}<a href="{{ snapshot.url }}" target="_blank">打开原页面</a>{% endif %}
+      </div>
+      <div class="card-pad">
+        <div class="info-grid" style="border-top:0;padding-top:0;margin-top:0">
+          <div class="info-item"><div class="k">标题</div><div class="v">{{ snapshot.title }}</div></div>
+          <div class="info-item"><div class="k">当前状态</div><div class="v">{{ snapshot.status|default:'-' }}</div></div>
+          <div class="info-item"><div class="k">附加信息</div><div class="v">{{ snapshot.extra|default:'-' }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>同一对象的历史举报</h3></div>
+      <div class="list-card">
+        {% for h in history %}
+        <a class="list-row" href="{% url 'report_detail' h.pk %}">
+          <div class="list-main">
+            <h4>#{{ h.pk }} {{ h.get_reason_type_display }}
+              <span class="pill pill-{{ h.status|pill_class }}">{{ h.get_status_display }}</span></h4>
+            <p class="hint">{{ h.reporter.display_name }} · {{ h.created_at|date:"Y-m-d H:i" }}</p>
+          </div>
+        </a>
+        {% empty %}
+        <div class="empty"><p>暂无其他举报记录</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if appeals %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>相关申诉</h3></div>
+      <div class="list-card">
+        {% for a in appeals %}
+        <div class="list-row">
+          <div class="list-main">
+            <h4>{{ a.user.display_name }} <span class="pill pill-{{ a.status|pill_class }}">{{ a.get_status_display }}</span></h4>
+            <p>{{ a.content }}</p>
+            <p class="hint">{{ a.created_at|date:"Y-m-d H:i" }}{% if a.result %} · {{ a.result }}{% endif %}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">处置操作</div>
+        {% if report.status == 'resolved' or report.status == 'dismissed' %}
+        <p class="hint">该举报已处理完毕。</p>
+        {% else %}
+        <form method="post" action="{% url 'report_handle' report.pk %}">
+          {% csrf_token %}
+          {% for field in form %}{% include 'components/field.html' with field=field %}{% endfor %}
+          <button class="btn btn-primary btn-block" type="submit">提交处置</button>
+        </form>
+        <p class="hint" style="margin-top:10px">封禁仅平台管理员可执行；选择「移交管理员」会把举报转为处理中。</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">处置规范</div>
+        <ul class="hint" style="line-height:1.9">
+          <li>驳回：举报不成立，通知发布者。</li>
+          <li>下架：涉事内容置为封禁并通知发布者，可申诉。</li>
+          <li>警告：扣 5 点信用分并通知。</li>
+          <li>封禁：封禁用户并记录关联举报。</li>
+          <li>移交：转管理员复核。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

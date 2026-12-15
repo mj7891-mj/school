@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}内容管理{% endblock %}
+{% block page_title %}内容管理{% endblock %}
+{% block page_sub %}全站失物信息与二手商品，可下架、恢复、关闭{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'admin_content' %}">
+    <div class="search"><input type="text" name="q" value="{{ q }}" placeholder="搜索标题 / 发布者"></div>
+    <select class="select" name="status">
+      <option value="all">全部状态</option>
+      <option value="open" {% if cur_status == 'open' %}selected{% endif %}>寻找中</option>
+      <option value="claimed" {% if cur_status == 'claimed' %}selected{% endif %}>认领处理中</option>
+      <option value="on_sale" {% if cur_status == 'on_sale' %}selected{% endif %}>在售</option>
+      <option value="locked" {% if cur_status == 'locked' %}selected{% endif %}>交易中</option>
+      <option value="sold" {% if cur_status == 'sold' %}selected{% endif %}>已售出</option>
+      <option value="completed" {% if cur_status == 'completed' %}selected{% endif %}>已完成</option>
+      <option value="removed" {% if cur_status == 'removed' %}selected{% endif %}>已下架</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">查询</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'admin_content' %}">重置</a>
+    <span class="spacer"></span>
+    <span class="chip">共 {{ rows|length }} 条</span>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>编号</th><th>类型</th><th>标题</th><th>分类</th><th>校区</th><th>发布者</th><th>状态</th><th>时间</th><th style="width:220px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td><span class="pill pill-neutral">{{ r.kind_text }}</span></td>
+          <td>
+            {% if r.kind == 'item' %}
+            <a class="tbl-title" href="{% url 'item_detail' r.id %}">{{ r.title }}</a>
+            {% else %}
+            <a class="tbl-title" href="{% url 'goods_detail' r.id %}">{{ r.title }}</a>
+            {% endif %}
+            {% if r.extra %}<span class="chip">{{ r.extra }}</span>{% endif %}
+          </td>
+          <td>{{ r.category }}</td>
+          <td>{{ r.campus }}</td>
+          <td>{{ r.owner }}</td>
+          <td><span class="pill pill-{{ r.status }}">{{ r.status_text }}</span></td>
+          <td>{{ r.created_at|date:"m-d H:i" }}</td>
+          <td>
+            <form class="inline-form" method="post" action="{% url 'admin_content_action' r.kind r.id %}">
+              {% csrf_token %}
+              <select class="select" name="action" style="padding:6px 8px;font-size:12px">
+                {% if r.status == 'removed' %}
+                <option value="restore">恢复展示</option>
+                <option value="close">关闭</option>
+                {% else %}
+                <option value="takedown">违规下架</option>
+                <option value="close">标记结束</option>
+                {% endif %}
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">执行</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9"><div class="empty"><p>没有符合条件的内容</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

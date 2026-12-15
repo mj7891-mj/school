@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}认证审核{% endblock %}
+{% block page_title %}校园认证审核{% endblock %}
+{% block page_sub %}待审核 {{ counts.pending }} 条 · 已通过 {{ counts.approved }} 条 · 已驳回 {{ counts.rejected }} 条{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if cur_status == 'pending' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'verification_list' %}?status=pending">待审核 {{ counts.pending }}</a>
+  <a class="btn btn-sm {% if cur_status == 'approved' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'verification_list' %}?status=approved">已通过 {{ counts.approved }}</a>
+  <a class="btn btn-sm {% if cur_status == 'rejected' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'verification_list' %}?status=rejected">已驳回 {{ counts.rejected }}</a>
+</div>
+
+<div class="card list-card">
+  {% for v in rows %}
+  <div class="list-row">
+    <div class="list-main">
+      <h4>{{ v.real_name }} <span class="hint">@{{ v.user.username }}</span>
+        <span class="pill pill-{{ v.status|pill_class }}">{{ v.get_status_display }}</span></h4>
+      <p>学号 {{ v.student_no }} · {{ v.user.campus|default:'未填写校区' }} · {{ v.user.college|default:'未填写院系' }} · {{ v.created_at|date:"Y-m-d H:i" }}</p>
+      {% if v.evidence_url %}<img src="{{ v.evidence_url }}" alt="学生证" style="width:150px;height:96px;object-fit:cover;border-radius:8px;margin-top:6px">{% endif %}
+      {% if v.remark %}<p class="hint">审核意见：{{ v.remark }}</p>{% endif %}
+      {% if v.status == 'pending' %}
+      <form class="toolbar" method="post" action="{% url 'verification_review' v.pk %}" style="margin-top:8px">
+        {% csrf_token %}
+        <input class="select" type="text" name="remark" placeholder="驳回原因（驳回必填）" style="min-width:220px">
+        <button class="btn btn-ok btn-sm" type="submit" name="action" value="approve">通过认证</button>
+        <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject">驳回</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="list-actions">
+      <a class="btn btn-ghost btn-sm" href="{% url 'user_detail_admin' v.user.pk %}">用户详情</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty"><div class="empty-icon">🎓</div><p>当前没有认证申请</p></div>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

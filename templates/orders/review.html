@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}交易评价{% endblock %}
+{% block page_title %}评价本次交易{% endblock %}
+{% block page_sub %}订单 {{ order.order_no }} · {{ order.product.title }}{% endblock %}
+
+{% block content %}
+<div class="grid-2b">
+  <div class="card form-card">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <div class="form-grid">
+        {% include 'components/field.html' with field=form.score %}
+        <div class="full">{% include 'components/field.html' with field=form.tags %}</div>
+        <div class="full">{% include 'components/field.html' with field=form.content %}</div>
+        <div class="full">{% include 'components/field.html' with field=form.is_anonymous %}</div>
+      </div>
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{% url 'order_detail' order.order_no %}">返回订单</a>
+        <button class="btn btn-primary" type="submit">提交评价</button>
+      </div>
+    </form>
+  </div>
+  <div class="card side-card">
+    <div class="card-pad">
+      <div class="side-label">评价规则</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-action">完成后 7 天内可评价</div><div class="tl-meta">每个订单每人仅可评价 1 次</div></div>
+        <div class="tl-item"><div class="tl-action">好评加信用分</div><div class="tl-meta">4-5 星加 1 分，1-2 星扣 3 分</div></div>
+        <div class="tl-item"><div class="tl-action">可匿名评价</div><div class="tl-meta">匿名后不展示评价人昵称</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}我的收藏{% endblock %}
+{% block page_title %}我的收藏{% endblock %}
+{% block page_sub %}失物 {{ item_count }} 条 · 商品 {{ product_count }} 件{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h3>收藏的失物信息</h3><span class="chip">{{ item_count }} 条</span></div>
+    <div class="list-card">
+      {% for it in items %}
+      <div class="list-row">
+        <div class="list-main">
+          <h4><a href="{% url 'item_detail' it.pk %}">{{ it.title }}</a>
+            <span class="pill pill-{{ it.status|pill_class }}">{{ it.get_status_display }}</span></h4>
+          <p>{{ it.campus }} · {{ it.location }} · {{ it.created_at|date:"m-d" }}</p>
+        </div>
+        <div class="list-actions">
+          <form method="post" action="{% url 'toggle_favorite' %}">
+            {% csrf_token %}
+            <input type="hidden" name="target_type" value="item">
+            <input type="hidden" name="target_id" value="{{ it.pk }}">
+            <input type="hidden" name="next" value="{% url 'my_favorites' %}">
+            <button class="btn btn-ghost btn-sm" type="submit">取消收藏</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty"><p>还没有收藏失物信息</p><a class="btn btn-primary btn-sm" href="{% url 'item_list' %}">去看看</a></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>收藏的商品</h3><span class="chip">{{ product_count }} 件</span></div>
+    <div class="list-card">
+      {% for p in products %}
+      <div class="list-row">
+        <div class="list-main">
+          <h4><a href="{% url 'product_detail' p.pk %}">{{ p.title }}</a>
+            <span class="pill pill-{{ p.status|pill_class }}">{{ p.get_status_display }}</span></h4>
+          <p>￥{{ p.price }} · {{ p.campus }} · {{ p.created_at|date:"m-d" }}</p>
+        </div>
+        <div class="list-actions">
+          <form method="post" action="{% url 'toggle_favorite' %}">
+            {% csrf_token %}
+            <input type="hidden" name="target_type" value="product">
+            <input type="hidden" name="target_id" value="{{ p.pk }}">
+            <input type="hidden" name="next" value="{% url 'my_favorites' %}">
+            <button class="btn btn-ghost btn-sm" type="submit">取消收藏</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty"><p>还没有收藏商品</p><a class="btn btn-primary btn-sm" href="{% url 'product_list' %}">去逛逛</a></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

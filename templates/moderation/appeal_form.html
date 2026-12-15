@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}提交申诉{% endblock %}
+{% block page_title %}提交申诉{% endblock %}
+{% block page_sub %}针对举报 #{{ report.pk }} 的处置结果，7 天内可提交 1 次申诉{% endblock %}
+
+{% block content %}
+<div class="grid-2b">
+  <div class="card form-card">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+      {% include 'components/field.html' with field=form.content %}
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{% url 'item_list' %}">返回</a>
+        <button class="btn btn-primary" type="submit">提交申诉</button>
+      </div>
+    </form>
+  </div>
+  <div class="card side-card">
+    <div class="card-pad">
+      <div class="side-label">处置信息</div>
+      <div class="info-grid" style="border-top:0;padding-top:0;margin-top:0">
+        <div class="info-item"><div class="k">处置动作</div><div class="v">{{ report.get_result_action_display }}</div></div>
+        <div class="info-item"><div class="k">处理时间</div><div class="v">{{ report.handled_at|date:"Y-m-d H:i"|default:'-' }}</div></div>
+        <div class="info-item"><div class="k">关联对象</div><div class="v">{{ snapshot.title }}</div></div>
+        <div class="info-item"><div class="k">处理说明</div><div class="v">{{ report.result_remark|default:'-' }}</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

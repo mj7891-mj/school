@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}发布信息{% endblock %}
+{% block page_title %}发布信息{% endblock %}
+{% block page_sub %}失物招领与二手商品，两条链路分开登记{% endblock %}
+
+{% block content %}
+<div class="seg" style="margin-bottom:18px">
+  <a class="seg-btn {% if tab != 'goods' %}active{% endif %}" href="{% url 'publish' %}?tab=item">发布失物 / 招领</a>
+  <a class="seg-btn {% if tab == 'goods' %}active{% endif %}" href="{% url 'publish' %}?tab=goods">上架二手商品</a>
+</div>
+
+{% if tab == 'goods' %}
+<div class="card form-card">
+  <div class="section-title">
+    <h3>上架二手商品</h3>
+    <p>价格区间 0.01 - 100000 元</p>
+  </div>
+  <form method="post" action="{% url 'publish_goods' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if goods_form.non_field_errors %}<div class="nonfield">{{ goods_form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">
+      <label class="field">
+        <span>{{ goods_form.title.label }}</span>
+        {{ goods_form.title }}{{ goods_form.title.errors }}
+      </label>
+      <label class="field">
+        <span>{{ goods_form.category.label }}</span>
+        {{ goods_form.category }}{{ goods_form.category.errors }}
+      </label>
+      <label class="field">
+        <span>{{ goods_form.campus.label }}</span>
+        {{ goods_form.campus }}{{ goods_form.campus.errors }}
+      </label>
+      <label class="field">
+        <span>{{ goods_form.price.label }}</span>
+        {{ goods_form.price }}{{ goods_form.price.errors }}
+      </label>
+      <label class="field">
+        <span>{{ goods_form.condition.label }}</span>
+        {{ goods_form.condition }}{{ goods_form.condition.errors }}
+      </label>
+      <label class="field">
+        <span>{{ goods_form.image.label }}</span>
+        {{ goods_form.image }}{{ goods_form.image.errors }}
+        <div class="hint">支持 jpg / png，2MB 以内，免配媒体目录（存为 base64）</div>
+      </label>
+      <label class="field full">
+        <span>{{ goods_form.description.label }}</span>
+        {{ goods_form.description }}{{ goods_form.description.errors }}
+      </label>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% url 'goods' %}">取消</a>
+      <button class="btn btn-primary" type="submit">立即上架</button>
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="card form-card">
+  <div class="section-title">
+    <h3>发布失物 / 招领信息</h3>
+    <p>描述越具体，越容易核对上</p>
+  </div>
+  <form method="post" action="{% url 'publish_item' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if item_form.non_field_errors %}<div class="nonfield">{{ item_form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">
+      <label class="field">
+        <span>{{ item_form.type.label }}</span>
+        {{ item_form.type }}{{ item_form.type.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.title.label }}</span>
+        {{ item_form.title }}{{ item_form.title.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.category.label }}</span>
+        {{ item_form.category }}{{ item_form.category.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.campus.label }}</span>
+        {{ item_form.campus }}{{ item_form.campus.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.place.label }}</span>
+        {{ item_form.place }}{{ item_form.place.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.event_time.label }}</span>
+        {{ item_form.event_time }}{{ item_form.event_time.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.contact.label }}</span>
+        {{ item_form.contact }}{{ item_form.contact.errors }}
+      </label>
+      <label class="field">
+        <span>{{ item_form.reward.label }}</span>
+        {{ item_form.reward }}{{ item_form.reward.errors }}
+      </label>
+      <label class="field full">
+        <span>{{ item_form.image.label }}</span>
+        {{ item_form.image }}{{ item_form.image.errors }}
+        <div class="hint">支持 jpg / png，2MB 以内</div>
+      </label>
+      <label class="field full">
+        <span>{{ item_form.description.label }}</span>
+        {{ item_form.description }}{{ item_form.description.errors }}
+      </label>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% url 'items' %}">取消</a>
+      <button class="btn btn-primary" type="submit">立即发布</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}校园认证{% endblock %}
+{% block page_title %}校园身份认证{% endblock %}
+{% block page_sub %}认证通过后才能发布信息、认领物品与下单交易{% endblock %}
+
+{% block content %}
+<div class="grid-2b">
+  <div class="card">
+    <div class="card-head">
+      <div><h3>提交认证材料</h3><p>学号需与注册信息一致，学生证照片仅用于审核</p></div>
+      <span class="pill pill-{% if user.is_student_verified %}completed{% elif latest.status == 'pending' %}pending{% elif latest.status == 'rejected' %}rejected{% else %}neutral{% endif %}">
+        {% if user.is_student_verified %}已认证{% elif latest.status == 'pending' %}审核中{% elif latest.status == 'rejected' %}已驳回{% else %}未认证{% endif %}
+      </span>
+    </div>
+    <div class="card-pad">
+      {% if user.is_student_verified %}
+      <div class="banner">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <div>你的校园身份已通过认证，可以发布信息并参与交易。</div>
+      </div>
+      <a class="btn btn-primary" href="{% url 'item_create' %}">去发布失物信息</a>
+      {% elif pending %}
+      <div class="banner">
+        <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>认证材料已提交，审核员会尽快处理，预计 1 个工作日内完成。</div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="k">真实姓名</div><div class="v">{{ latest.real_name }}</div></div>
+        <div class="info-item"><div class="k">学号</div><div class="v">{{ latest.student_no }}</div></div>
+        <div class="info-item"><div class="k">提交时间</div><div class="v">{{ latest.created_at|date:"Y-m-d H:i" }}</div></div>
+      </div>
+      {% if latest.evidence_url %}
+      <div class="desc-block"><img src="{{ latest.evidence_url }}" alt="学生证照片" style="max-height:180px;border-radius:10px"></div>
+      {% endif %}
+      {% else %}
+      {% if latest and latest.status == 'rejected' %}
+      <div class="flash error" style="margin-bottom:14px">上次认证被驳回：{{ latest.remark|default:'材料不清晰' }}，请重新提交。</div>
+      {% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'components/field.html' with field=form.real_name %}
+        {% include 'components/field.html' with field=form.student_no %}
+        {% include 'components/field.html' with field=form.evidence %}
+        <button class="btn btn-primary" type="submit">提交认证</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card card-pad">
+    <div class="section-title"><h3>认证说明</h3></div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-action">1. 填写真实信息</div>
+        <div class="tl-meta">真实姓名与学号需与教务系统一致</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-action">2. 上传学生证照片</div>
+        <div class="tl-meta">支持 jpg/png/webp，单张不超过 5MB</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-action">3. 等待审核</div>
+        <div class="tl-meta">审核通过会收到站内通知</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-action">4. 开始使用</div>
+        <div class="tl-meta">发布、认领、下单、评价全部解锁</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

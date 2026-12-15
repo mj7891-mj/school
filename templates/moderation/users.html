@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}用户管理{% endblock %}
+{% block page_title %}用户管理{% endblock %}
+{% block page_sub %}共 {{ total }} 位用户，可查看主页、封禁与解封{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'user_list' %}">
+    <div class="search"><input type="text" name="q" value="{{ q }}" placeholder="搜索昵称 / 学号 / 手机号"></div>
+    <select class="select" name="status">
+      <option value="">全部状态</option>
+      <option value="normal" {% if cur_status == 'normal' %}selected{% endif %}>正常</option>
+      <option value="muted" {% if cur_status == 'muted' %}selected{% endif %}>禁言</option>
+      <option value="banned" {% if cur_status == 'banned' %}selected{% endif %}>封禁</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'user_list' %}">重置</a>
+  </form>
+</div>
+
+<div class="card table-wrap">
+  <table class="tbl">
+    <thead>
+      <tr><th>用户</th><th>学号</th><th>校区 / 院系</th><th>信用</th><th>认证</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for u in rows %}
+      <tr>
+        <td>
+          <div class="owner-row" style="gap:8px">
+            <span class="avatar" style="width:30px;height:30px;font-size:12px">{{ u.initial }}</span>
+            <div><b>{{ u.display_name }}</b><br><span class="hint">@{{ u.username }}</span></div>
+          </div>
+        </td>
+        <td>{{ u.student_no|default:'-' }}</td>
+        <td>{{ u.campus|default:'-' }} / {{ u.college|default:'-' }}</td>
+        <td>{{ u.credit_score }}</td>
+        <td>{% if u.is_student_verified %}<span class="pill pill-completed">已认证</span>{% else %}<span class="pill pill-neutral">未认证</span>{% endif %}</td>
+        <td><span class="pill pill-{{ u.status|pill_class }}">{{ u.get_status_display }}</span></td>
+        <td>{{ u.created_at|date:"Y-m-d" }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{% url 'user_detail_admin' u.pk %}">详情</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="hint">没有匹配的用户</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

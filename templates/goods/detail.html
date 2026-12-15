@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}{{ g.title }}{% endblock %}
+{% block page_title %}商品详情{% endblock %}
+{% block page_sub %}{{ g.category }} · {{ g.campus }} · {{ g.created_at|date:"Y-m-d H:i" }} 上架{% endblock %}
+
+{% block content %}
+<div class="grid-detail">
+  <div>
+    <div class="detail-hero">
+      <div class="detail-cover">
+        {% if g.image %}
+        <img src="{{ g.image }}" alt="{{ g.title }}">
+        {% else %}
+        <span class="cover-emoji">📦</span>
+        {% endif %}
+      </div>
+      <div class="detail-main">
+        <div class="detail-badges">
+          <span class="pill pill-{{ g.status }}">{{ g.get_status_display }}</span>
+          <span class="pill pill-neutral">{{ g.condition }}</span>
+          <span class="pill pill-neutral">{{ g.category }}</span>
+        </div>
+        <h1 class="detail-title">{{ g.title }}</h1>
+        <div class="price" style="font-size:26px;margin-top:10px">¥{{ g.price }}<small>元</small></div>
+
+        <div class="info-grid">
+          <div class="info-item"><div class="k">校区</div><div class="v">{{ g.campus }}</div></div>
+          <div class="info-item"><div class="k">成色</div><div class="v">{{ g.condition }}</div></div>
+          <div class="info-item"><div class="k">浏览</div><div class="v">{{ g.views }} 次</div></div>
+          <div class="info-item"><div class="k">编号</div><div class="v">{{ g.id }}</div></div>
+        </div>
+
+        <div class="desc-block">{{ g.description }}</div>
+      </div>
+    </div>
+
+    {% if logs %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><h3>交易留痕</h3><p>订单与状态流转</p></div></div>
+      <div class="card-pad">
+        <div class="timeline">
+          {% for log in logs reversed %}
+          <div class="tl-item">
+            <div class="tl-action">{{ log.action }}</div>
+            <div class="tl-meta">{{ log.by }} · {{ log.at }}</div>
+            {% if log.note %}<div class="tl-note">{{ log.note }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">卖家</div>
+        <div class="owner-row">
+          <span class="avatar">{{ g.owner.name|slice:":1" }}</span>
+          <div>
+            <b>{{ g.owner.name }}</b>
+            <span>{{ g.owner.campus }} · {% if g.owner.role == 'admin' %}管理员{% else %}普通用户{% endif %}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">交易操作</div>
+        <div class="btn-stack">
+          {% if is_owner %}
+            {% if active_order %}
+            <div class="mini-item">
+              <div class="mi-top">
+                <b>进行中的订单</b>
+                <span class="pill pill-{{ active_order.status }}">{{ active_order.get_status_display }}</span>
+              </div>
+              <p>买家：{{ active_order.buyer.name }}　金额：¥{{ active_order.price }}</p>
+              <div class="mi-actions">
+                {% if active_order.status == 'pending' %}
+                <form class="inline-form" method="post" action="{% url 'order_action' active_order.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="confirm">
+                  <button class="btn btn-ok btn-sm" type="submit">确认订单</button>
+                </form>
+                {% elif active_order.status == 'confirmed' %}
+                <form class="inline-form" method="post" action="{% url 'order_action' active_order.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="complete">
+                  <button class="btn btn-primary btn-sm" type="submit">确认完成交易</button>
+                </form>
+                {% endif %}
+                <form class="inline-form" method="post" action="{% url 'order_action' active_order.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="cancel">
+                  <button class="btn btn-danger btn-sm" type="submit">取消订单</button>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <p class="hint">当前没有进行中的订单。</p>
+            {% endif %}
+          {% else %}
+            {% if my_order %}
+            <div class="mini-item">
+              <div class="mi-top">
+                <b>我已下单</b>
+                <span class="pill pill-{{ my_order.status }}">{{ my_order.get_status_display }}</span>
+              </div>
+              <p>卖家：{{ my_order.seller.name }}　金额：¥{{ my_order.price }}</p>
+              <div class="mi-actions">
+                {% if my_order.status == 'pending' %}
+                <form class="inline-form" method="post" action="{% url 'order_action' my_order.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="cancel">
+                  <button class="btn btn-danger btn-sm" type="submit">取消订单</button>
+                </form>
+                {% elif my_order.status == 'confirmed' %}
+                <form class="inline-form" method="post" action="{% url 'order_action' my_order.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="complete">
+                  <button class="btn btn-primary btn-sm" type="submit">确认收货完成</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+            {% elif g.status == 'on_sale' %}
+            <form method="post" action="{% url 'order_create' g.id %}">
+              {% csrf_token %}
+              <label class="field">
+                <span>{{ order_form.note.label }}</span>
+                {{ order_form.note }}
+              </label>
+              <button class="btn btn-primary btn-block" type="submit">立即下单</button>
+            </form>
+            {% else %}
+            <p class="hint">该商品当前状态为「{{ g.get_status_display }}」，不可下单。</p>
+            {% endif %}
+          {% endif %}
+          <a class="btn btn-ghost btn-block" href="{% url 'goods' %}">返回市集</a>
+          {% if not is_owner %}
+          <details class="fold">
+            <summary>举报这件商品</summary>
+            <form method="post" action="{% url 'report_create' %}">
+              {% csrf_token %}
+              <input type="hidden" name="target_type" value="goods">
+              <input type="hidden" name="target_id" value="{{ g.id }}">
+              <label class="field"><span>举报原因</span>{{ report_form.reason }}</label>
+              <label class="field"><span>补充说明</span>{{ report_form.detail }}</label>
+              <button class="btn btn-danger btn-sm btn-block" type="submit">提交举报</button>
+            </form>
+          </details>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

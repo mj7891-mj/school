@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}编辑商品{% else %}发布商品{% endif %}{% endblock %}
+{% block page_title %}{% if is_edit %}编辑商品{% else %}发布二手商品{% endif %}{% endblock %}
+{% block page_sub %}价格 0.01~99999 元，图片 1-9 张，审核通过后展示{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+    {% if locked %}<div class="banner">该商品已有进行中的订单，暂不能修改价格。</div>{% endif %}
+    <div class="form-grid">
+      <div class="full">{% include 'components/field.html' with field=form.title %}</div>
+      {% include 'components/field.html' with field=form.price %}
+      {% include 'components/field.html' with field=form.original_price %}
+      {% include 'components/field.html' with field=form.condition %}
+      {% include 'components/field.html' with field=form.category %}
+      {% include 'components/field.html' with field=form.campus %}
+      {% include 'components/field.html' with field=form.trade_location %}
+      <div class="full">{% include 'components/field.html' with field=form.description %}</div>
+      <div class="full">
+        {% include 'components/field.html' with field=form.images %}
+        {% if is_edit %}
+        <div class="tag-row">
+          {% for img in images %}<img src="{{ img.image.url }}" alt="已有图片" style="width:92px;height:70px;object-fit:cover;border-radius:8px">{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% if is_edit %}{% url 'product_detail' product.pk %}{% else %}{% url 'product_list' %}{% endif %}">取消</a>
+      <button class="btn btn-primary" type="submit">{% if is_edit %}保存修改{% else %}提交发布{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

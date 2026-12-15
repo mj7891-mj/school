@@ -1,0 +1,7 @@
+{% load ui %}
+<label class="field">
+  <span>{{ field.label }}{% if field.field.required %}<em style="color:#e11d48;font-style:normal"> *</em>{% endif %}</span>
+  {{ field }}
+  {% if field.help_text %}<small class="hint">{{ field.help_text }}</small>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</label>

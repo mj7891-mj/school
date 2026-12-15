@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}治理后台{% endblock %}
+{% block page_title %}治理后台{% endblock %}
+{% block page_sub %}审核、举报、用户、敏感词、日志、申诉与认证统一入口{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-primary btn-sm" href="{% url 'content_queue' %}">内容审核</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'report_list' %}">举报处理</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'verification_list' %}">认证审核</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'user_list' %}">用户管理</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'appeal_list' %}">申诉复核</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'word_list' %}">敏感词</a>
+  {% if is_admin %}<a class="btn btn-ghost btn-sm" href="{% url 'log_list' %}">操作日志</a>{% endif %}
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">待处理举报</div><div class="kpi-value">{{ stats.pending_reports }}<small>条</small></div><div class="kpi-note">含已移交处理中</div></div>
+  <div class="kpi k2"><div class="kpi-label">待审核失物</div><div class="kpi-value">{{ stats.pending_items }}<small>条</small></div><div class="kpi-note">先审后发队列</div></div>
+  <div class="kpi k3"><div class="kpi-label">待审核商品</div><div class="kpi-value">{{ stats.pending_products }}<small>件</small></div><div class="kpi-note">先审后发队列</div></div>
+  <div class="kpi k4"><div class="kpi-label">今日已处理</div><div class="kpi-value">{{ stats.processed_today }}<small>条</small></div><div class="kpi-note">举报处置数量</div></div>
+  <div class="kpi k5"><div class="kpi-label">待复核申诉</div><div class="kpi-value">{{ stats.pending_appeals }}<small>条</small></div><div class="kpi-note">管理员处理</div></div>
+  <div class="kpi"><div class="kpi-label">今日操作</div><div class="kpi-value">{{ stats.today_logs }}<small>条</small></div><div class="kpi-note">全平台日志</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h3>最新举报</h3><a href="{% url 'report_list' %}">全部举报</a></div>
+    <div class="list-card">
+      {% for r in recent_reports %}
+      <a class="list-row" href="{% url 'report_detail' r.pk %}">
+        <div class="list-main">
+          <h4>#{{ r.pk }} {{ r.get_target_type_display }} · {{ r.get_reason_type_display }}
+            <span class="pill pill-{{ r.status|pill_class }}">{{ r.get_status_display }}</span></h4>
+          <p>{{ r.description|truncatechars:60 }}</p>
+          <p class="hint">{{ r.reporter.display_name }} · {{ r.created_at|date:"Y-m-d H:i" }}</p>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty"><p>暂无举报</p></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>审核要点</h3></div>
+    <div class="card-pad">
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-action">内容真实性</div><div class="tl-meta">核对描述、图片与分类是否匹配</div></div>
+        <div class="tl-item"><div class="tl-action">联系方式</div><div class="tl-meta">提醒发布者避免公开完整证件号</div></div>
+        <div class="tl-item"><div class="tl-action">处置留痕</div><div class="tl-meta">所有操作写入日志，封禁仅管理员可执行</div></div>
+        <div class="tl-item"><div class="tl-action">申诉时效</div><div class="tl-meta">下架后 7 天内可提交 1 次申诉</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

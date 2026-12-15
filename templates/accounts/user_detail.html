@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}{{ target.display_name }} 的主页{% endblock %}
+{% block page_title %}{{ target.display_name }}{% endblock %}
+{% block page_sub %}{{ target.campus|default:'未填写校区' }} · {{ target.college|default:'未填写院系' }}{% endblock %}
+
+{% block content %}
+<div class="grid-2b">
+  <div>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="owner-row">
+          <span class="avatar">{{ target.initial }}</span>
+          <div>
+            <b>{{ target.display_name }}</b>
+            <span>{{ target.campus|default:'未填写校区' }} · {{ target.college|default:'未填写院系' }}</span>
+          </div>
+          <span class="spacer"></span>
+          {% if target.is_student_verified %}<span class="pill pill-completed">已认证</span>{% else %}<span class="pill pill-pending">未认证</span>{% endif %}
+        </div>
+        <div class="info-grid">
+          <div class="info-item"><div class="k">信用分</div><div class="v">{{ target.credit_score }} 分</div></div>
+          <div class="info-item"><div class="k">发布失物</div><div class="v">{{ stats.items }} 条</div></div>
+          <div class="info-item"><div class="k">认领申请</div><div class="v">{{ stats.claims }} 次</div></div>
+          <div class="info-item"><div class="k">成交订单</div><div class="v">{{ stats.orders }} 单</div></div>
+          <div class="info-item"><div class="k">归还成功</div><div class="v">{{ stats.returned }} 件</div></div>
+          {% if show_phone %}<div class="info-item"><div class="k">联系方式</div><div class="v">{{ target.phone|default:'未填写' }}</div></div>{% endif %}
+        </div>
+        {% if is_self %}
+        <div class="btn-stack" style="margin-top:16px">
+          <a class="btn btn-primary" href="{% url 'profile_edit' %}">编辑资料</a>
+          <a class="btn btn-ghost" href="{% url 'security' %}">账号安全</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>最近发布</h3><a href="{% url 'item_list' %}?q=">全部失物</a></div>
+      <div class="list-card">
+        {% for it in items %}
+        <a class="list-row" href="{% url 'item_detail' it.pk %}">
+          <div class="list-main">
+            <h4>{{ it.title }} <span class="pill pill-{{ it.status|pill_class }}">{{ it.get_status_display }}</span></h4>
+            <p>{{ it.campus }} · {{ it.location }} · {{ it.created_at|date:"m-d H:i" }}</p>
+          </div>
+        </a>
+        {% empty %}
+        <div class="empty"><p>暂无公开的失物信息</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>在售商品</h3><a href="{% url 'product_list' %}">全部商品</a></div>
+      <div class="list-card">
+        {% for p in products %}
+        <a class="list-row" href="{% url 'product_detail' p.pk %}">
+          <div class="list-main">
+            <h4>{{ p.title }} <span class="pill pill-{{ p.status|pill_class }}">{{ p.get_status_display }}</span></h4>
+            <p>{{ p.campus }} · ￥{{ p.price }} · {{ p.created_at|date:"m-d H:i" }}</p>
+          </div>
+        </a>
+        {% empty %}
+        <div class="empty"><p>暂无在售商品</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>收到的评价</h3><span class="chip">{{ reviews|length }} 条</span></div>
+    <div class="card-pad">
+      {% for r in reviews %}
+      <div class="mini-item">
+        <div class="mi-top">
+          <span>{% if r.is_anonymous %}匿名用户{% else %}{{ r.rater.display_name }}{% endif %}</span>
+          <span class="pill pill-completed">{{ r.score }} 星</span>
+        </div>
+        <p>{{ r.content|default:'交易顺利，暂无文字评价' }}</p>
+        <div class="mi-actions"><span class="chip">{{ r.created_at|date:"Y-m-d" }}</span></div>
+      </div>
+      {% empty %}
+      <div class="empty"><p>还没有收到评价</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

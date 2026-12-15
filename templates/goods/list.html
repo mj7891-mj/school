@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}二手市集{% endblock %}
+{% block page_title %}二手市集{% endblock %}
+{% block page_sub %}共 {{ total }} 件商品，支持价格、分类、校区、成色筛选{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'goods' %}">
+    <div class="search">
+      <input type="text" name="q" value="{{ q }}" placeholder="搜索商品名称 / 描述">
+    </div>
+    <select class="select" name="category">
+      <option value="all">全部分类</option>
+      {% for c in META.goodsCategories %}
+      <option value="{{ c }}" {% if cur.category == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select class="select" name="campus">
+      <option value="all">全部校区</option>
+      {% for c in META.campuses %}
+      <option value="{{ c }}" {% if cur.campus == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select class="select" name="condition">
+      <option value="all">全部成色</option>
+      {% for c in META.conditions %}
+      <option value="{{ c }}" {% if cur.condition == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select class="select" name="sort">
+      <option value="latest" {% if cur.sort == 'latest' %}selected{% endif %}>最新上架</option>
+      <option value="priceAsc" {% if cur.sort == 'priceAsc' %}selected{% endif %}>价格从低到高</option>
+      <option value="priceDesc" {% if cur.sort == 'priceDesc' %}selected{% endif %}>价格从高到低</option>
+      <option value="hot" {% if cur.sort == 'hot' %}selected{% endif %}>按热度</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'goods' %}">重置</a>
+    
+  </form>
+</div>
+
+{% if rows %}
+<div class="grid-cards">
+  {% for g in rows %}
+  <a class="card post-card" href="{% url 'goods_detail' g.id %}">
+    <div class="post-thumb">
+      {% if g.image %}
+      <img src="{{ g.image }}" alt="{{ g.title }}">
+      {% else %}
+      <span class="thumb-icon">📦</span>
+      {% endif %}
+      <div class="thumb-badges">
+        <span class="pill pill-{{ g.status }}">{{ g.get_status_display }}</span>
+        <span class="pill pill-neutral">{{ g.condition }}</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">{{ g.title }}</div>
+      <div class="post-desc">{{ g.description }}</div>
+      <div class="post-meta">
+        <span>{{ g.category }}</span>
+        <span>{{ g.campus }}</span>
+      </div>
+      <div class="post-foot">
+        <span class="price">¥{{ g.price }}<small>元</small></span>
+        <span>{{ g.views }} 浏览 · {{ g.created_at|date:"m-d" }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-icon">📦</div>
+    <p>没有符合条件的商品</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'publish' %}?tab=goods">上架一件</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

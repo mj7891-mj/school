@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}我的订单{% endblock %}
+{% block page_title %}我的订单{% endblock %}
+{% block page_sub %}买家与卖家双视角，按钮随订单状态变化{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if role == 'buy' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role=buy">我买到的</a>
+  <a class="btn btn-sm {% if role == 'sell' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role=sell">我卖出的</a>
+</div>
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if cur_status == 'all' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role={{ role }}">全部 {{ counts.all }}</a>
+  <a class="btn btn-sm {% if cur_status == 'pending' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role={{ role }}&status=pending">待确认 {{ counts.pending }}</a>
+  <a class="btn btn-sm {% if cur_status == 'awaiting_trade' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role={{ role }}&status=awaiting_trade">待交易 {{ counts.awaiting_trade }}</a>
+  <a class="btn btn-sm {% if cur_status == 'trading' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role={{ role }}&status=trading">交易中 {{ counts.trading }}</a>
+  <a class="btn btn-sm {% if cur_status == 'completed' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role={{ role }}&status=completed">已完成 {{ counts.completed }}</a>
+  <a class="btn btn-sm {% if cur_status == 'closed' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'order_list' %}?role={{ role }}&status=closed">已关闭 {{ counts.closed }}</a>
+</div>
+
+<div class="card list-card">
+  {% for o in rows %}
+  <div class="list-row">
+    <div class="list-main">
+      <h4>
+        <a href="{% url 'order_detail' o.order_no %}">{{ o.product.title }}</a>
+        <span class="pill pill-{{ o.status|pill_class }}">{{ o.get_status_display }}</span>
+      </h4>
+      <p>订单号 {{ o.order_no }} · 金额 ￥{{ o.amount }} · {{ o.get_trade_method_display }} · {{ o.trade_location }}</p>
+      <p class="hint">
+        {% if role == 'sell' %}买家 {{ o.buyer.display_name }}{% else %}卖家 {{ o.seller.display_name }}{% endif %}
+        · {{ o.created_at|date:"Y-m-d H:i" }}
+      </p>
+    </div>
+    <div class="list-actions">
+      <a class="btn btn-ghost btn-sm" href="{% url 'order_detail' o.order_no %}">查看详情</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty">
+    <div class="empty-icon">🧾</div>
+    <p>暂无订单</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'product_list' %}">去市集逛逛</a>
+  </div>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}我的认领{% endblock %}
+{% block page_title %}我的认领{% endblock %}
+{% block page_sub %}提交的认领申请与收到的申请一并管理{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1fr 1fr">
+  <div class="card">
+    <div class="card-head">
+      <div><h3>我提交的申请</h3><p>等待发布者处理，或已完成的记录</p></div>
+      <span class="chip">共 {{ submitted|length }} 条</span>
+    </div>
+    <div class="card-pad">
+      <div class="mini-list">
+        {% for c in submitted %}
+        <div class="mini-item">
+          <div class="mi-top">
+            <a href="{% url 'item_detail' c.item.id %}"><b>{{ c.item.title }}</b></a>
+            <span class="pill pill-{{ c.status }}">{{ c.get_status_display }}</span>
+          </div>
+          <p>{{ c.message }}</p>
+          <div class="mi-actions">
+            <span class="chip">{{ c.created_at|date:"Y-m-d H:i" }}</span>
+            <span class="chip">发布者：{{ c.item.owner.name }}</span>
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty"><div class="empty-icon">📭</div><p>还没有提交过认领申请</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'items' %}">去看看失物信息</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><h3>我收到的申请</h3><p>我发布的信息被人申请认领</p></div>
+      <span class="chip">待处理 {{ pending_count }} 条</span>
+    </div>
+    <div class="card-pad">
+      <div class="mini-list">
+        {% for c in inbox %}
+        <div class="mini-item">
+          <div class="mi-top">
+            <a href="{% url 'item_detail' c.item.id %}"><b>{{ c.item.title }}</b></a>
+            <span class="pill pill-{{ c.status }}">{{ c.get_status_display }}</span>
+          </div>
+          <p>{{ c.applicant.name }}：{{ c.message }}</p>
+          <div class="mi-actions">
+            <span class="chip">{{ c.created_at|date:"m-d H:i" }}</span>
+            {% if c.status == 'pending' %}
+            <form class="inline-form" method="post" action="{% url 'claim_action' c.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="approve">
+              <button class="btn btn-ok btn-sm" type="submit">通过</button>
+            </form>
+            <form class="inline-form" method="post" action="{% url 'claim_action' c.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reject">
+              <button class="btn btn-danger btn-sm" type="submit">驳回</button>
+            </form>
+            {% elif c.status == 'approved' %}
+            <form class="inline-form" method="post" action="{% url 'claim_action' c.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="complete">
+              <button class="btn btn-primary btn-sm" type="submit">确认完成</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty"><div class="empty-icon">📮</div><p>暂时没有收到认领申请</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}二手市集{% endblock %}
+{% block page_title %}二手市集{% endblock %}
+{% block page_sub %}共 {{ total }} 件商品，支持关键词、分类、校区、成色、价格与状态组合筛选{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'product_list' %}">
+    <div class="search"><input type="text" name="q" value="{{ q }}" placeholder="搜索商品名称 / 描述"></div>
+    <select class="select" name="category">
+      <option value="">全部分类</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if cur.category == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select class="select" name="campus">
+      <option value="">全部校区</option>
+      {% for c in campuses %}<option value="{{ c.name }}" {% if cur.campus == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select class="select" name="condition">
+      <option value="">全部成色</option>
+      {% for key, label in conditions %}<option value="{{ key }}" {% if cur.condition == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <input class="select" type="number" name="price_min" value="{{ cur.price_min }}" placeholder="最低价" style="width:100px">
+    <input class="select" type="number" name="price_max" value="{{ cur.price_max }}" placeholder="最高价" style="width:100px">
+    <select class="select" name="status">
+      <option value="">全部状态</option>
+      <option value="on_sale" {% if cur.status == 'on_sale' %}selected{% endif %}>在售</option>
+      <option value="reserved" {% if cur.status == 'reserved' %}selected{% endif %}>已预定 / 交易中</option>
+      <option value="sold" {% if cur.status == 'sold' %}selected{% endif %}>已售出</option>
+    </select>
+    <select class="select" name="sort">
+      <option value="latest" {% if sort == 'latest' %}selected{% endif %}>最新发布</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>价格从低到高</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>价格从高到低</option>
+      <option value="hot" {% if sort == 'hot' %}selected{% endif %}>按热度</option>
+      <option value="expire" {% if sort == 'expire' %}selected{% endif %}>即将过期</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'product_list' %}">重置</a>
+  </form>
+  {% if price_swapped %}<p class="hint" style="margin-top:8px">价格区间已自动纠正为最低价 ≤ 最高价。</p>{% endif %}
+</div>
+
+{% if rows %}
+<div class="grid-cards">
+  {% for p in rows %}
+  <a class="card post-card" href="{% url 'product_detail' p.pk %}">
+    <div class="post-thumb">
+      {% if p.cover_url %}<img src="{{ p.cover_url }}" alt="{{ p.title }}">{% else %}<span class="thumb-icon">🛍️</span>{% endif %}
+      <div class="thumb-badges">
+        <span class="pill pill-{{ p.status|pill_class }}">{{ p.get_status_display }}</span>
+        <span class="pill pill-neutral">{{ p.get_condition_display }}</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">{{ p.title|highlight:q }}</div>
+      <div class="post-desc">{{ p.description|highlight:q }}</div>
+      <div class="post-meta"><span>{{ p.category.name }}</span><span>{{ p.campus }}</span><span>{{ p.trade_location }}</span></div>
+      <div class="post-foot">
+        <span class="price">￥{{ p.price }}<small>{% if p.original_price %} / 原价 {{ p.original_price }}{% endif %}</small></span>
+        <span class="owner"><i class="mini-avatar">{{ p.seller.initial }}</i>{{ p.seller.display_name }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-icon">🛍️</div>
+    <p>没有符合条件的商品，试试放宽筛选条件</p>
+    {% if recommendations %}
+    <div class="grid-cards" style="margin-top:18px;text-align:left">
+      {% for p in recommendations %}
+      <a class="card post-card" href="{% url 'product_detail' p.pk %}">
+        <div class="post-body">
+          <div class="post-title">{{ p.title }}</div>
+          <div class="post-foot"><span class="price">￥{{ p.price }}</span><span>{{ p.campus }}</span></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <a class="btn btn-primary btn-sm" href="{% url 'product_create' %}">发布一件商品</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

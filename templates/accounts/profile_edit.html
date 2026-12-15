@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}编辑资料{% endblock %}
+{% block page_title %}编辑个人资料{% endblock %}
+{% block page_sub %}昵称、校区与联系方式会展示在他人看到的信息中{% endblock %}
+
+{% block content %}
+<div class="card form-card" style="max-width:720px">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <div class="form-grid">
+      {% include 'components/field.html' with field=form.nickname %}
+      {% include 'components/field.html' with field=form.campus %}
+      {% include 'components/field.html' with field=form.college %}
+      {% include 'components/field.html' with field=form.phone %}
+      <div class="full">{% include 'components/field.html' with field=form.avatar %}</div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% url 'user_detail' user.pk %}">返回主页</a>
+      <button class="btn btn-primary" type="submit">保存修改</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

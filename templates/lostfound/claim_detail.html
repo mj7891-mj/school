@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}认领申请详情{% endblock %}
+{% block page_title %}认领申请 #{{ claim.pk }}{% endblock %}
+{% block page_sub %}物品：{{ claim.item.title }}{% endblock %}
+
+{% block content %}
+<div class="grid-2b">
+  <div class="card">
+    <div class="card-head">
+      <div><h3>申请信息</h3><p>{{ claim.created_at|date:"Y-m-d H:i" }} 提交</p></div>
+      <span class="pill pill-{{ claim.status|pill_class }}">{{ claim.get_status_display }}</span>
+    </div>
+    <div class="card-pad">
+      <div class="owner-row">
+        <span class="avatar">{{ claim.applicant.initial }}</span>
+        <div>
+          <b>{{ claim.applicant.display_name }}</b>
+          <span>{{ claim.applicant.campus|default:'未填写校区' }} · 信用 {{ claim.applicant.credit_score }}</span>
+        </div>
+        <span class="spacer"></span>
+        <a class="btn btn-ghost btn-sm" href="{% url 'user_detail' claim.applicant.pk %}">查看主页</a>
+      </div>
+      <div class="desc-block" style="margin-top:16px">{{ claim.proof_text }}</div>
+      {% if claim.evidences.all %}
+      <div class="tag-row" style="margin-top:12px">
+        {% for ev in claim.evidences.all %}<img src="{{ ev.image.url }}" alt="凭证" style="width:120px;height:88px;object-fit:cover;border-radius:10px">{% endfor %}
+      </div>
+      {% endif %}
+      {% if claim.reject_reason %}
+      <div class="flash error" style="margin-top:14px">审批意见：{{ claim.reject_reason }}</div>
+      {% endif %}
+      {% if claim.handover_location %}
+      <div class="info-grid">
+        <div class="info-item"><div class="k">交接地点</div><div class="v">{{ claim.handover_location }}</div></div>
+        <div class="info-item"><div class="k">交接时间</div><div class="v">{{ claim.handover_at|date:"Y-m-d H:i"|default:'待确认' }}</div></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">交接进度</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-action">提交申请</div>
+            <div class="tl-meta">{{ claim.created_at|date:"m-d H:i" }}</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-action">{% if claim.status == 'pending' %}等待审批{% else %}审批完成{% endif %}</div>
+            <div class="tl-meta">{% if claim.reviewed_at %}{{ claim.reviewed_by.display_name|default:'审核员' }} · {{ claim.reviewed_at|date:"m-d H:i" }}{% else %}发布者将收到审批提醒{% endif %}</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-action">双方确认交接</div>
+            <div class="tl-meta">
+              发布者：{% if claim.publisher_confirmed %}<b style="color:#0f9d63">已确认</b>{% else %}待确认{% endif %}
+              · 申请人：{% if claim.claimant_confirmed %}<b style="color:#0f9d63">已确认</b>{% else %}待确认{% endif %}
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-action">归还完成</div>
+            <div class="tl-meta">{{ claim.handover_at|date:"Y-m-d H:i"|default:'双方确认后自动完成' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card side-card">
+      <div class="card-pad btn-stack">
+        {% if can_review %}
+        <form method="post" action="{% url 'claim_review' claim.pk %}">
+          {% csrf_token %}
+          <textarea name="reason" rows="2" placeholder="驳回时必填理由" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px"></textarea>
+          <div class="btn-stack">
+            <button class="btn btn-primary" type="submit" name="action" value="approve">同意认领</button>
+            <button class="btn btn-danger" type="submit" name="action" value="reject">驳回申请</button>
+          </div>
+        </form>
+        {% endif %}
+        {% if can_handover %}
+        <a class="btn btn-ok" href="{% url 'claim_handover' claim.pk %}">去确认交接</a>
+        {% endif %}
+        {% if claim.status == 'pending' and user.pk == claim.applicant_id %}
+        <form method="post" action="{% url 'claim_withdraw' claim.pk %}">
+          {% csrf_token %}<button class="btn btn-ghost btn-block" type="submit">撤回申请</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-ghost" href="{% url 'item_detail' claim.item.pk %}">查看物品详情</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

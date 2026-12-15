@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}举报列表{% endblock %}
+{% block page_title %}举报处理{% endblock %}
+{% block page_sub %}按状态与对象类型筛选，24 小时未处理会有超时标记{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if cur_status == 'pending' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'report_list' %}?status=pending">待处理 {{ counts.pending }}</a>
+  <a class="btn btn-sm {% if cur_status == 'processing' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'report_list' %}?status=processing">处理中 {{ counts.processing }}</a>
+  <a class="btn btn-sm {% if cur_status == 'resolved' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'report_list' %}?status=resolved">已处置 {{ counts.resolved }}</a>
+  <a class="btn btn-sm {% if cur_status == 'dismissed' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'report_list' %}?status=dismissed">已驳回 {{ counts.dismissed }}</a>
+  <span class="spacer"></span>
+  <form method="get" class="toolbar" style="margin:0">
+    <input type="hidden" name="status" value="{{ cur_status }}">
+    <select class="select" name="target_type" onchange="this.form.submit()">
+      <option value="">全部对象</option>
+      {% for key, label in target_types %}<option value="{{ key }}" {% if cur_type == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card list-card">
+  {% for r in rows %}
+  <a class="list-row" href="{% url 'report_detail' r.pk %}">
+    <div class="list-main">
+      <h4>
+        #{{ r.pk }} {{ r.get_target_type_display }} · {{ r.get_reason_type_display }}
+        <span class="pill pill-{{ r.status|pill_class }}">{{ r.get_status_display }}</span>
+        {% if r.status == 'pending' and r.created_at < timeout_before %}<span class="pill pill-expired">超时未处理</span>{% endif %}
+      </h4>
+      <p>{{ r.description|default:'无补充说明'|truncatechars:70 }}</p>
+      <p class="hint">举报人 {{ r.reporter.display_name }} · {{ r.created_at|date:"Y-m-d H:i" }}{% if r.handler %} · 处理人 {{ r.handler.display_name }}{% endif %}</p>
+    </div>
+    <div class="list-actions"><span class="btn btn-ghost btn-sm">查看处理</span></div>
+  </a>
+  {% empty %}
+  <div class="empty"><div class="empty-icon">🛡️</div><p>当前筛选下没有举报</p></div>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

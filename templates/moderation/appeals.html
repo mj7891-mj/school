@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}申诉复核{% endblock %}
+{% block page_title %}申诉复核{% endblock %}
+{% block page_sub %}管理员复核用户对处置结果的申诉{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if cur_status == 'pending' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'appeal_list' %}?status=pending">待复核</a>
+  <a class="btn btn-sm {% if cur_status == 'approved' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'appeal_list' %}?status=approved">已通过</a>
+  <a class="btn btn-sm {% if cur_status == 'rejected' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'appeal_list' %}?status=rejected">已驳回</a>
+</div>
+
+<div class="card list-card">
+  {% for a in rows %}
+  <div class="list-row">
+    <div class="list-main">
+      <h4>
+        申诉 #{{ a.pk }} · {{ a.user.display_name }}
+        <span class="pill pill-{{ a.status|pill_class }}">{{ a.get_status_display }}</span>
+        <a class="chip" href="{% url 'report_detail' a.report.pk %}">关联举报 #{{ a.report.pk }}</a>
+      </h4>
+      <p>{{ a.content }}</p>
+      <p class="hint">{{ a.created_at|date:"Y-m-d H:i" }}{% if a.result %} · 处理结果：{{ a.result }}{% endif %}</p>
+      {% if a.status == 'pending' %}
+      <form class="toolbar" method="post" action="{% url 'appeal_review' a.pk %}" style="margin-top:8px">
+        {% csrf_token %}
+        <input class="select" type="text" name="result" placeholder="复核意见（选填）" style="min-width:240px">
+        <button class="btn btn-primary btn-sm" type="submit" name="action" value="approve">申诉通过，恢复内容</button>
+        <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject">驳回申诉</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty"><div class="empty-icon">⚖️</div><p>暂无申诉</p></div>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

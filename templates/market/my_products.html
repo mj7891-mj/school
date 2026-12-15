@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}我的商品{% endblock %}
+{% block page_title %}我的商品{% endblock %}
+{% block page_sub %}在售、已预定、已售出与下架商品统一管理{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if cur_status == 'all' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_products' %}">全部 {{ counts.all }}</a>
+  <a class="btn btn-sm {% if cur_status == 'on_sale' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_products' %}?status=on_sale">在售 {{ counts.active }}</a>
+  <a class="btn btn-sm {% if cur_status == 'reserved' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_products' %}?status=reserved">交易中 {{ counts.reserved }}</a>
+  <a class="btn btn-sm {% if cur_status == 'sold' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_products' %}?status=sold">已售出 {{ counts.sold }}</a>
+  <a class="btn btn-sm {% if cur_status == 'offline' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_products' %}?status=offline">已下架 {{ counts.offline }}</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'product_create' %}">+ 发布商品</a>
+</div>
+
+<div class="card list-card">
+  {% for p in rows %}
+  <div class="list-row">
+    <div class="list-main">
+      <h4>
+        <a href="{% url 'product_detail' p.pk %}">{{ p.title }}</a>
+        <span class="pill pill-{{ p.status|pill_class }}">{{ p.get_status_display }}</span>
+      </h4>
+      <p>￥{{ p.price }} · {{ p.get_condition_display }} · {{ p.category.name }} · {{ p.campus }} · 浏览 {{ p.view_count }} · 收藏 {{ p.favorite_count }}</p>
+      <p class="hint">过期时间：{{ p.expires_at|date:"Y-m-d H:i"|default:'长期有效' }}{% if p.reject_reason %} · 驳回原因：{{ p.reject_reason }}{% endif %}</p>
+    </div>
+    <div class="list-actions">
+      <a class="btn btn-ghost btn-sm" href="{% url 'product_edit' p.pk %}">编辑</a>
+      {% if p.status == 'offline' or p.status == 'expired' or p.status == 'rejected' %}
+      <form method="post" action="{% url 'product_shelf' p.pk %}">{% csrf_token %}
+        <button class="btn btn-ok btn-sm" type="submit" name="action" value="on">上架</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'product_shelf' p.pk %}">{% csrf_token %}
+        <button class="btn btn-danger btn-sm" type="submit" name="action" value="off">下架</button>
+      </form>
+      {% endif %}
+      {% if p.status == 'expired' %}
+      <form method="post" action="{% url 'product_renew' p.pk %}">{% csrf_token %}
+        <button class="btn btn-primary btn-sm" type="submit">续期 30 天</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty">
+    <div class="empty-icon">📦</div>
+    <p>还没有发布过商品</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'product_create' %}">立即发布</a>
+  </div>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

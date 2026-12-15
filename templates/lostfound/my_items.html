@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}我的发布{% endblock %}
+{% block page_title %}我的发布{% endblock %}
+{% block page_sub %}按状态筛选，可直接编辑、关闭或查看认领进度{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if cur_status == 'all' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_items' %}">全部</a>
+  <a class="btn btn-sm {% if cur_status == 'active' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_items' %}?status=active">展示中</a>
+  <a class="btn btn-sm {% if cur_status == 'claiming' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_items' %}?status=claiming">认领中</a>
+  <a class="btn btn-sm {% if cur_status == 'pending' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_items' %}?status=pending">待审核</a>
+  <a class="btn btn-sm {% if cur_status == 'returned' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_items' %}?status=returned">已归还</a>
+  <a class="btn btn-sm {% if cur_status == 'closed' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'my_items' %}?status=closed">已关闭</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'item_create' %}">+ 发布新信息</a>
+</div>
+
+<div class="card list-card">
+  {% for it in rows %}
+  <div class="list-row">
+    <div class="list-main">
+      <h4>
+        <a href="{% url 'item_detail' it.pk %}">{{ it.title }}</a>
+        <span class="pill pill-{{ it.status|pill_class }}">{{ it.get_status_display }}</span>
+        <span class="pill pill-{{ it.type }}">{{ it.get_type_display }}</span>
+      </h4>
+      <p>{{ it.category.name }} · {{ it.campus }} · {{ it.location }} · {{ it.created_at|date:"Y-m-d H:i" }} · 认领 {{ it.claim_count }} 条 · 浏览 {{ it.view_count }}</p>
+      {% if it.reject_reason %}<p class="hint" style="color:#c81e45">驳回原因：{{ it.reject_reason }}</p>{% endif %}
+    </div>
+    <div class="list-actions">
+      {% if it.status != 'closed' and it.status != 'returned' %}
+      <a class="btn btn-ghost btn-sm" href="{% url 'item_edit' it.pk %}">编辑</a>
+      <form method="post" action="{% url 'item_close' it.pk %}" onsubmit="return confirm('确定关闭这条信息？')">
+        {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">关闭</button>
+      </form>
+      {% endif %}
+      <a class="btn btn-ghost btn-sm" href="{% url 'my_claims' %}">认领审批</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty">
+    <div class="empty-icon">📭</div>
+    <p>还没有发布过失物信息</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'item_create' %}">立即发布</a>
+  </div>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}数据看板{% endblock %}
+{% block page_title %}数据看板{% endblock %}
+{% block page_sub %}近 {{ days }} 天数据，指标口径见页面说明，缓存 5 分钟{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if days == 7 %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'dashboard_overview' %}?days=7">近 7 天</a>
+  <a class="btn btn-sm {% if days == 30 %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'dashboard_overview' %}?days=30">近 30 天</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'dashboard_export' %}?type=orders">导出订单 CSV</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">发布量</div>
+    <div class="kpi-value">{{ metrics.publish_count }}<small>条</small></div>
+    <div class="kpi-note">失物 {{ metrics.item_publish }} · 商品 {{ metrics.product_publish }}</div>
+  </div>
+  <div class="kpi k2">
+    <div class="kpi-label">找回率</div>
+    <div class="kpi-value">{{ metrics.return_rate }}<small>%</small></div>
+    <div class="kpi-note">已归还 / 已结束失物信息</div>
+  </div>
+  <div class="kpi k3">
+    <div class="kpi-label">认领成功率</div>
+    <div class="kpi-value">{{ metrics.claim_rate }}<small>%</small></div>
+    <div class="kpi-note">已完成认领 / 全部申请</div>
+  </div>
+  <div class="kpi k4">
+    <div class="kpi-label">成交额 GMV</div>
+    <div class="kpi-value">￥{{ metrics.gmv }}</div>
+    <div class="kpi-note">仅统计已完成订单</div>
+  </div>
+  <div class="kpi k5">
+    <div class="kpi-label">成交单数</div>
+    <div class="kpi-value">{{ metrics.order_count }}<small>单</small></div>
+    <div class="kpi-note">区间内完成订单</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">举报处理率</div>
+    <div class="kpi-value">{{ metrics.report_rate }}<small>%</small></div>
+    <div class="kpi-note">已处理 / 全部举报（累计 {{ metrics.report_total }} 条）</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><div><h3>发布与成交趋势</h3><p>紫色为发布量，绿色为成交单数</p></div></div>
+    <div class="card-pad">
+      <div class="chart-legend" style="margin-bottom:10px">
+        <span><i style="background:#6366f1"></i>发布量</span>
+        <span><i style="background:#0d9488"></i>成交单数</span>
+      </div>
+      <div class="bars">
+        {% for row in trends %}
+        <div class="bar-col" title="{{ row.date }} 发布 {{ row.publish }} · 成交 {{ row.orders }}">
+          <div class="bar-stack">
+            <i class="b1" style="height:{{ row.publish_pct }}%"></i>
+            <i class="b2" style="height:{{ row.order_pct }}%"></i>
+          </div>
+          <span>{{ row.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>校区分布</h3><span class="chip">失物 + 商品</span></div>
+    <div class="card-pad">
+      {% for row in campuses %}
+      <div class="rank-row">
+        <div class="rank-top"><span>{{ row.name }}</span><em>{{ row.count }} 条 · {{ row.pct }}%</em></div>
+        <div class="rank-bar"><i style="width:{{ row.pct }}%"></i></div>
+      </div>
+      {% empty %}
+      <p class="hint">暂无分布数据</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:16px">
+  <div class="card">
+    <div class="card-head"><h3>分类分布</h3><span class="chip">Top 6</span></div>
+    <div class="card-pad">
+      {% for row in categories %}
+      <div class="rank-row">
+        <div class="rank-top"><span>{{ row.name }}</span><em>{{ row.count }} 条 · {{ row.pct }}%</em></div>
+        <div class="rank-bar"><i style="width:{{ row.pct }}%"></i></div>
+      </div>
+      {% empty %}
+      <p class="hint">暂无分类数据</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>口径说明</h3><span class="chip">一致性</span></div>
+    <div class="card-pad">
+      <ul class="hint" style="line-height:2">
+        <li>发布量：区间内发布的失物信息 + 二手商品数量。</li>
+        <li>找回率：已归还数量 / 已结束（含已归还、已关闭、已过期）失物信息。</li>
+        <li>认领成功率：已完成认领申请 / 全部认领申请。</li>
+        <li>成交额与成交单数：仅统计已完成订单，取消与关闭不计入。</li>
+        <li>举报处理率：已处理或已驳回举报 / 全部举报。</li>
+        <li>CSV 导出字段与页面同源，文件名含日期，可直接复核。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注册 · 拾光</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/tpl.css' %}">
+</head>
+<body>
+<div class="login">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <section class="login-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
+          <path d="M24 5 6 15v18l18 10 18-10V15L24 5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M24 15v12M18 21h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span>拾光</span>
+      </div>
+      <h1>注册校园账号<br>开始找回与交易</h1>
+      <p class="login-slogan">注册后请提交校园认证，通过审核即可发布信息</p>
+      <ul class="login-points">
+        <li><i class="dot"></i>学号唯一，一人一号</li>
+        <li><i class="dot d2"></i>密码至少 8 位，需同时包含字母与数字</li>
+        <li><i class="dot d3"></i>认证通过后才能发布、认领与下单</li>
+        <li><i class="dot d4"></i>违规会扣减信用分，低于 60 分限制发布</li>
+      </ul>
+    </section>
+    <section class="login-form">
+      <div class="login-form-head">
+        <h2>创建账号</h2>
+        <p>填写基础信息，注册成功后自动登录</p>
+      </div>
+      <form method="post" action="{% url 'register' %}" style="margin-top:14px">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+        {% for field in form %}
+        <label class="field">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </label>
+        {% endfor %}
+        <button class="btn btn-primary btn-block btn-lg" type="submit">注册并登录</button>
+      </form>
+      <div class="toolbar" style="margin-top:14px;justify-content:space-between">
+        <a href="{% url 'login' %}">已有账号，去登录</a>
+        <a href="{% url 'rules' %}">平台规则</a>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}失物招领{% endblock %}
+{% block page_title %}失物招领{% endblock %}
+{% block page_sub %}共 {{ total }} 条信息，支持分类、校区、类型、时间组合筛选{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'items' %}">
+    <div class="search">
+      <input type="text" name="q" value="{{ q }}" placeholder="搜索标题 / 描述 / 地点">
+    </div>
+    <select class="select" name="type">
+      <option value="all">全部类型</option>
+      <option value="lost" {% if cur.type == 'lost' %}selected{% endif %}>寻物启事</option>
+      <option value="found" {% if cur.type == 'found' %}selected{% endif %}>招领启事</option>
+    </select>
+    <select class="select" name="category">
+      <option value="all">全部分类</option>
+      {% for c in META.lostCategories %}
+      <option value="{{ c }}" {% if cur.category == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select class="select" name="campus">
+      <option value="all">全部校区</option>
+      {% for c in META.campuses %}
+      <option value="{{ c }}" {% if cur.campus == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select class="select" name="status">
+      <option value="all">全部状态</option>
+      <option value="open" {% if cur.status == 'open' %}selected{% endif %}>寻找中</option>
+      <option value="claimed" {% if cur.status == 'claimed' %}selected{% endif %}>认领处理中</option>
+      <option value="completed" {% if cur.status == 'completed' %}selected{% endif %}>已完成</option>
+    </select>
+    <select class="select" name="days">
+      <option value="all">不限时间</option>
+      <option value="3" {% if cur.days == '3' %}selected{% endif %}>近 3 天</option>
+      <option value="7" {% if cur.days == '7' %}selected{% endif %}>近 7 天</option>
+      <option value="30" {% if cur.days == '30' %}selected{% endif %}>近 30 天</option>
+    </select>
+    <select class="select" name="sort">
+      <option value="latest" {% if cur.sort == 'latest' %}selected{% endif %}>最新发布</option>
+      <option value="oldest" {% if cur.sort == 'oldest' %}selected{% endif %}>最早发布</option>
+      <option value="hot" {% if cur.sort == 'hot' %}selected{% endif %}>按热度</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'items' %}">重置</a>
+    
+  </form>
+</div>
+
+{% if rows %}
+<div class="grid-cards">
+  {% for it in rows %}
+  <a class="card post-card" href="{% url 'item_detail' it.id %}">
+    <div class="post-thumb">
+      {% if it.image %}
+      <img src="{{ it.image }}" alt="{{ it.title }}">
+      {% else %}
+      <span class="thumb-icon">{% if it.type == 'found' %}🎒{% else %}🔍{% endif %}</span>
+      {% endif %}
+      <div class="thumb-badges">
+        <span class="pill pill-{{ it.type }}">{{ it.get_type_display }}</span>
+        <span class="pill pill-{{ it.status }}">{{ it.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">{{ it.title }}</div>
+      <div class="post-desc">{{ it.description }}</div>
+      <div class="post-meta">
+        <span>{{ it.category }}</span>
+        <span>{{ it.campus }}</span>
+        <span>{{ it.place }}</span>
+      </div>
+      <div class="post-foot">
+        <span class="owner">
+          <i class="mini-avatar">{{ it.owner.name|slice:":1" }}</i>{{ it.owner.name }}
+        </span>
+        <span>{{ it.views }} 浏览 · {{ it.created_at|date:"m-d" }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-icon">🗂️</div>
+    <p>没有符合条件的信息，换个筛选条件试试</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'publish' %}?tab=item">发布一条</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

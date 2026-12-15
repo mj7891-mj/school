@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}敏感词{% endblock %}
+{% block page_title %}敏感词管理{% endblock %}
+{% block page_sub %}拦截词禁止提交，警告词转人工审核{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h3>添加敏感词</h3></div>
+    <div class="card-pad">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}{% include 'components/field.html' with field=field %}{% endfor %}
+        <button class="btn btn-primary" type="submit">添加</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>词库</h3>
+      <div class="toolbar" style="margin:0">
+        <a class="btn btn-sm {% if cur_level == 'all' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'word_list' %}">全部</a>
+        <a class="btn btn-sm {% if cur_level == 'block' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'word_list' %}?level=block">拦截</a>
+        <a class="btn btn-sm {% if cur_level == 'warn' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'word_list' %}?level=warn">警告</a>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>敏感词</th><th>级别</th><th>状态</th><th>添加时间</th><th>操作</th></tr></thead>
+        <tbody>
+          {% for w in words %}
+          <tr>
+            <td>{{ w.word }}</td>
+            <td><span class="pill {% if w.level == 'block' %}pill-rejected{% else %}pill-pending{% endif %}">{{ w.get_level_display }}</span></td>
+            <td>{% if w.is_active %}启用{% else %}停用{% endif %}</td>
+            <td>{{ w.created_at|date:"Y-m-d" }}</td>
+            <td>
+              <form method="post" action="{% url 'word_delete' w.pk %}" onsubmit="return confirm('删除「{{ w.word }}」？')">
+                {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">删除</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="hint">词库为空</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

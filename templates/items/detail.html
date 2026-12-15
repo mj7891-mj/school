@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block page_title %}{{ item.get_type_display }}{% endblock %}
+{% block page_sub %}{{ item.category }} · {{ item.campus }} · {{ item.created_at|date:"Y-m-d H:i" }} 发布{% endblock %}
+
+{% block content %}
+<div class="grid-detail">
+  <div>
+    <div class="detail-hero">
+      <div class="detail-cover">
+        {% if item.image %}
+        <img src="{{ item.image }}" alt="{{ item.title }}">
+        {% else %}
+        <span class="cover-emoji">{% if item.type == 'found' %}🎒{% else %}🔍{% endif %}</span>
+        {% endif %}
+      </div>
+      <div class="detail-main">
+        <div class="detail-badges">
+          <span class="pill pill-{{ item.type }}">{{ item.get_type_display }}</span>
+          <span class="pill pill-{{ item.status }}">{{ item.get_status_display }}</span>
+          <span class="pill pill-neutral">{{ item.category }}</span>
+          {% if item.reward %}<span class="pill pill-pending">酬谢 {{ item.reward }}</span>{% endif %}
+        </div>
+        <h1 class="detail-title">{{ item.title }}</h1>
+
+        <div class="info-grid">
+          <div class="info-item"><div class="k">校区</div><div class="v">{{ item.campus }}</div></div>
+          <div class="info-item"><div class="k">地点</div><div class="v">{{ item.place }}</div></div>
+          <div class="info-item"><div class="k">发生时间</div><div class="v">{{ item.event_time|default:"未填写" }}</div></div>
+          <div class="info-item"><div class="k">联系方式</div><div class="v">{{ item.contact|default:"未填写" }}</div></div>
+          <div class="info-item"><div class="k">浏览 / 申请</div><div class="v">{{ item.views }} 次 · {{ item.claims.count }} 条</div></div>
+          <div class="info-item"><div class="k">编号</div><div class="v">{{ item.id }}</div></div>
+        </div>
+
+        <div class="desc-block">{{ item.description }}</div>
+      </div>
+    </div>
+
+    {% if can_claim %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <div>
+          <h3>我要认领</h3>
+          <p>说明物品特征，发布者核对后会联系你</p>
+        </div>
+        {% if my_claim %}<span class="pill pill-{{ my_claim.status }}">{{ my_claim.get_status_display }}</span>{% endif %}
+      </div>
+      <div class="card-pad">
+        {% if my_claim %}
+        <p class="hint">你已提交过申请（{{ my_claim.created_at|date:"m-d H:i" }}），当前状态：{{ my_claim.get_status_display }}。</p>
+        {% elif item.status == 'open' %}
+        <form method="post" action="{% url 'claim_create' item.id %}">
+          {% csrf_token %}
+          <label class="field">
+            <span>{{ claim_form.message.label }}</span>
+            {{ claim_form.message }}
+            {{ claim_form.message.errors }}
+          </label>
+          <button class="btn btn-primary" type="submit">提交申请</button>
+        </form>
+        {% else %}
+        <p class="hint">该信息当前状态为「{{ item.get_status_display }}」，暂不接受新的认领申请。</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if can_manage %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <div>
+          <h3>收到的认领申请</h3>
+          <p>通过后其余申请会自动驳回</p>
+        </div>
+        <span class="chip">共 {{ claims|length }} 条</span>
+      </div>
+      <div class="card-pad">
+        <div class="mini-list">
+          {% for c in claims %}
+          <div class="mini-item">
+            <div class="mi-top">
+              <b>{{ c.applicant.name }}（{{ c.applicant.campus }}）</b>
+              <span class="pill pill-{{ c.status }}">{{ c.get_status_display }}</span>
+            </div>
+            <p>{{ c.message }}</p>
+            <div class="mi-actions">
+              <span class="chip">{{ c.created_at|date:"m-d H:i" }}</span>
+              {% if c.status == 'pending' %}
+              <form class="inline-form" method="post" action="{% url 'claim_action' c.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve">
+                <button class="btn btn-ok btn-sm" type="submit">通过</button>
+              </form>
+              <form class="inline-form" method="post" action="{% url 'claim_action' c.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reject">
+                <button class="btn btn-danger btn-sm" type="submit">驳回</button>
+              </form>
+              {% elif c.status == 'approved' %}
+              <form class="inline-form" method="post" action="{% url 'claim_action' c.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="complete">
+                <button class="btn btn-primary btn-sm" type="submit">确认完成交接</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+          {% empty %}
+          <p class="hint">还没有人申请认领。</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if item.logs %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><h3>操作留痕</h3><p>状态流转全过程</p></div></div>
+      <div class="card-pad">
+        <div class="timeline">
+          {% for log in item.logs reversed %}
+          <div class="tl-item">
+            <div class="tl-action">{{ log.action }}</div>
+            <div class="tl-meta">{{ log.by }} · {{ log.at }}</div>
+            {% if log.note %}<div class="tl-note">{{ log.note }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">发布者</div>
+        <div class="owner-row">
+          <span class="avatar">{{ item.owner.name|slice:":1" }}</span>
+          <div>
+            <b>{{ item.owner.name }}</b>
+            <span>{{ item.owner.campus }} · {% if item.owner.role == 'admin' %}管理员{% else %}普通用户{% endif %}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">操作</div>
+        <div class="btn-stack">
+          <a class="btn btn-ghost btn-block" href="{% url 'items' %}">返回列表</a>
+          {% if can_manage and item.status != 'completed' %}
+          <form method="post" action="{% url 'post_close' 'item' item.id %}">
+            {% csrf_token %}
+            <button class="btn btn-ok btn-block" type="submit">标记为已完成</button>
+          </form>
+          {% endif %}
+          {% if not can_manage %}
+          <details class="fold">
+            <summary>举报这条信息</summary>
+            <form method="post" action="{% url 'report_create' %}">
+              {% csrf_token %}
+              <input type="hidden" name="target_type" value="item">
+              <input type="hidden" name="target_id" value="{{ item.id }}">
+              <label class="field"><span>举报原因</span>{{ report_form.reason }}</label>
+              <label class="field"><span>补充说明</span>{{ report_form.detail }}</label>
+              <button class="btn btn-danger btn-sm btn-block" type="submit">提交举报</button>
+            </form>
+          </details>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">状态说明</div>
+        <p class="hint" style="line-height:1.8;margin:0">
+          寻找中 → 认领处理中 → 已完成；下架由管理员操作，下架后普通用户不可见。
+        </p>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

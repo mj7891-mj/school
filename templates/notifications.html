@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}消息通知{% endblock %}
+{% block page_title %}消息通知{% endblock %}
+{% block page_sub %}认领、订单、举报相关的站内提醒{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <div><h3>全部通知</h3><p>{% if unread_count %}有 {{ unread_count }} 条未读{% else %}全部已读{% endif %}</p></div>
+    <form method="post" action="{% url 'notifications_read' %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-sm" type="submit">全部标记已读</button>
+    </form>
+  </div>
+  <div class="list-card">
+    {% for n in rows %}
+    <div class="list-row">
+      <div class="list-main">
+        <h4>
+          {% if not n.read %}<span class="pill pill-pending">未读</span>{% endif %}
+          {{ n.text }}
+        </h4>
+        <p>{{ n.created_at|date:"Y-m-d H:i" }} · {{ n.kind }}</p>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty"><div class="empty-icon">🔔</div><p>还没有通知</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

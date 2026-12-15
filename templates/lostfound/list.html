@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}失物招领{% endblock %}
+{% block page_title %}失物招领{% endblock %}
+{% block page_sub %}共 {{ total }} 条信息，支持关键词、类型、分类、校区、状态与时间组合筛选{% endblock %}
+
+{% block content %}
+<div class="card card-pad" style="margin-bottom:16px">
+  <form class="filter-bar" method="get" action="{% url 'item_list' %}">
+    <div class="search"><input type="text" name="q" value="{{ q }}" placeholder="搜索标题 / 描述 / 地点"></div>
+    <select class="select" name="type">
+      <option value="">全部类型</option>
+      <option value="lost" {% if cur.type == 'lost' %}selected{% endif %}>寻物启事</option>
+      <option value="found" {% if cur.type == 'found' %}selected{% endif %}>招领启事</option>
+    </select>
+    <select class="select" name="category">
+      <option value="">全部分类</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if cur.category == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select class="select" name="campus">
+      <option value="">全部校区</option>
+      {% for c in campuses %}<option value="{{ c.name }}" {% if cur.campus == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select class="select" name="status">
+      <option value="">全部状态</option>
+      <option value="active" {% if cur.status == 'active' %}selected{% endif %}>展示中</option>
+      <option value="claiming" {% if cur.status == 'claiming' %}selected{% endif %}>认领中</option>
+      <option value="returned" {% if cur.status == 'returned' %}selected{% endif %}>已归还</option>
+      <option value="closed" {% if cur.status == 'closed' %}selected{% endif %}>已关闭</option>
+      {% if is_auditor %}<option value="pending" {% if cur.status == 'pending' %}selected{% endif %}>待审核</option>{% endif %}
+    </select>
+    <select class="select" name="days">
+      <option value="">不限时间</option>
+      <option value="3" {% if cur.days == '3' %}selected{% endif %}>近 3 天</option>
+      <option value="7" {% if cur.days == '7' %}selected{% endif %}>近 7 天</option>
+      <option value="30" {% if cur.days == '30' %}selected{% endif %}>近 30 天</option>
+    </select>
+    <select class="select" name="sort">
+      <option value="latest" {% if sort == 'latest' %}selected{% endif %}>最新发布</option>
+      <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>最早发布</option>
+      <option value="hot" {% if sort == 'hot' %}selected{% endif %}>按热度</option>
+      <option value="expire" {% if sort == 'expire' %}selected{% endif %}>即将过期</option>
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+    <a class="btn btn-ghost btn-sm" href="{% url 'item_list' %}">重置</a>
+  </form>
+</div>
+
+{% if rows %}
+<div class="grid-cards">
+  {% for it in rows %}
+  <a class="card post-card" href="{% url 'item_detail' it.pk %}">
+    <div class="post-thumb">
+      {% if it.cover_url %}<img src="{{ it.cover_url }}" alt="{{ it.title }}">
+      {% else %}<span class="thumb-icon">{% if it.type == 'found' %}🎒{% else %}🔍{% endif %}</span>{% endif %}
+      <div class="thumb-badges">
+        <span class="pill pill-{{ it.type }}">{{ it.get_type_display }}</span>
+        <span class="pill pill-{{ it.status|pill_class }}">{{ it.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">{{ it.title|highlight:q }}</div>
+      <div class="post-desc">{{ it.description|highlight:q }}</div>
+      <div class="post-meta">
+        <span>{{ it.category.name }}</span><span>{{ it.campus }}</span><span>{{ it.location }}</span>
+      </div>
+      <div class="post-foot">
+        <span class="owner"><i class="mini-avatar">{{ it.publisher.initial }}</i>{{ it.publisher.display_name }}</span>
+        <span>{{ it.view_count }} 浏览 · {{ it.created_at|date:"m-d" }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% include 'components/pagination.html' %}
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-icon">🗂️</div>
+    <p>没有符合条件的信息，试试放宽筛选条件</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'item_create' %}">发布一条</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 拾光 · 校园失物招领与二手交易平台</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/tpl.css' %}">
+</head>
+<body>
+
+{% if messages %}
+<div class="flash-wrap" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;width:min(560px,92vw);padding:0;">
+  {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<section class="login">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <path d="M24 5 6 15v18l18 10 18-10V15L24 5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M24 15v12M18 21h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span>拾光</span>
+      </div>
+      <h1>校园失物招领<br>与二手交易平台</h1>
+      <p class="login-slogan">丢一丢一找一认领，卖一卖一成交，两条链路收进系统。</p>
+      <ul class="login-points">
+        <li><i class="dot d1"></i>分类、校区、时间、价格多条件组合检索</li>
+        <li><i class="dot d2"></i>认领申请与交易订单全程状态机留痕</li>
+        <li><i class="dot d3"></i>举报入口 + 后台审核，违规可下架可封禁</li>
+        <li><i class="dot d4"></i>发布趋势 / 成交额 / 认领成功率一屏复盘</li>
+      </ul>
+      <div class="login-metrics">
+        <div><b>{{ stat_users }}</b><span>平台用户</span></div>
+        <div><b>{{ stat_posts }}</b><span>在库信息</span></div>
+        <div><b>14</b><span>天趋势</span></div>
+      </div>
+    </div>
+
+    <div class="login-form">
+      <div class="login-form-head">
+        <h2>{% if mode == 'register' %}注册{% else %}登录{% endif %}</h2>
+        <p>{% if mode == 'register' %}创建账号后即可发布与认领{% else %}进入平台，开始检索与流转{% endif %}</p>
+      </div>
+
+      <div class="seg">
+        <a class="seg-btn {% if mode != 'register' %}active{% endif %}" href="{% url 'login' %}">登录</a>
+        <a class="seg-btn {% if mode == 'register' %}active{% endif %}" href="{% url 'register' %}">注册</a>
+      </div>
+
+      {% if mode == 'register' %}
+      <form method="post" action="{% url 'register' %}" autocomplete="off">
+        {% csrf_token %}
+        {% if reg_form.non_field_errors %}<div class="nonfield">{{ reg_form.non_field_errors }}</div>{% endif %}
+        <label class="field">
+          <span>{{ reg_form.username.label }}</span>
+          {{ reg_form.username }}
+          {{ reg_form.username.errors }}
+        </label>
+        <label class="field">
+          <span>{{ reg_form.password.label }}</span>
+          {{ reg_form.password }}
+          {{ reg_form.password.errors }}
+        </label>
+        <label class="field">
+          <span>{{ reg_form.campus.label }}</span>
+          {{ reg_form.campus }}
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">注 册</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'login' %}" autocomplete="off">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="nonfield">{{ form.non_field_errors }}</div>{% endif %}
+        <label class="field">
+          <span>{{ form.username.label }}</span>
+          {{ form.username }}
+          {{ form.username.errors }}
+        </label>
+        <label class="field">
+          <span>{{ form.password.label }}</span>
+          {{ form.password }}
+          {{ form.password.errors }}
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">登 录</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+</body>
+</html>

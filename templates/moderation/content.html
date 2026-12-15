@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}内容审核{% endblock %}
+{% block page_title %}内容审核队列{% endblock %}
+{% block page_sub %}待审核失物 {{ item_total }} 条 · 待审核商品 {{ product_total }} 件{% endblock %}
+
+{% block content %}
+<div class="admin-tabs">
+  <a class="btn btn-sm {% if kind == 'all' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'content_queue' %}">全部</a>
+  <a class="btn btn-sm {% if kind == 'item' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'content_queue' %}?kind=item">失物信息</a>
+  <a class="btn btn-sm {% if kind == 'product' %}btn-primary{% else %}btn-ghost{% endif %}" href="{% url 'content_queue' %}?kind=product">二手商品</a>
+</div>
+
+{% if items %}
+<div class="card">
+  <div class="card-head"><h3>失物信息</h3><span class="chip">{{ item_total }} 条</span></div>
+  <div class="list-card">
+    {% for it in items %}
+    <div class="list-row">
+      <div class="list-main">
+        <h4><a href="{% url 'item_detail' it.pk %}" target="_blank">{{ it.title }}</a>
+          <span class="pill pill-{{ it.type }}">{{ it.get_type_display }}</span></h4>
+        <p>{{ it.description|truncatechars:80 }}</p>
+        <p class="hint">{{ it.publisher.display_name }} · {{ it.category.name }} · {{ it.campus }} · {{ it.location }} · {{ it.created_at|date:"Y-m-d H:i" }}</p>
+        <form class="toolbar" method="post" action="{% url 'content_review' 'item' it.pk %}" style="margin-top:6px">
+          {% csrf_token %}
+          <input class="select" type="text" name="reason" placeholder="驳回原因（驳回必填）" style="min-width:220px">
+          <button class="btn btn-ok btn-sm" type="submit" name="action" value="approve">通过</button>
+          <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject">驳回</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if products %}
+<div class="card" style="margin-top:16px">
+  <div class="card-head"><h3>二手商品</h3><span class="chip">{{ product_total }} 件</span></div>
+  <div class="list-card">
+    {% for p in products %}
+    <div class="list-row">
+      <div class="list-main">
+        <h4><a href="{% url 'product_detail' p.pk %}" target="_blank">{{ p.title }}</a>
+          <span class="chip">￥{{ p.price }}</span></h4>
+        <p>{{ p.description|truncatechars:80 }}</p>
+        <p class="hint">{{ p.seller.display_name }} · {{ p.category.name }} · {{ p.campus }} · {{ p.created_at|date:"Y-m-d H:i" }}</p>
+        <form class="toolbar" method="post" action="{% url 'content_review' 'product' p.pk %}" style="margin-top:6px">
+          {% csrf_token %}
+          <input class="select" type="text" name="reason" placeholder="驳回原因（驳回必填）" style="min-width:220px">
+          <button class="btn btn-ok btn-sm" type="submit" name="action" value="approve">通过</button>
+          <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject">驳回</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if not items and not products %}
+<div class="card"><div class="empty"><div class="empty-icon">✅</div><p>审核队列已清空</p></div></div>
+{% endif %}
+{% endblock %}

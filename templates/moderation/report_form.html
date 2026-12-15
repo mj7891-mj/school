@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}提交举报{% endblock %}
+{% block page_title %}提交举报{% endblock %}
+{% block page_sub %}同一对象 24 小时内不可重复举报，恶意举报将被追责{% endblock %}
+
+{% block content %}
+<div class="grid-2b">
+  <div class="card form-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.target_id }}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <div class="form-grid">
+        {% include 'components/field.html' with field=form.target_type %}
+        {% include 'components/field.html' with field=form.reason_type %}
+        <div class="full">{% include 'components/field.html' with field=form.description %}</div>
+        <div class="full">{% include 'components/field.html' with field=form.images %}</div>
+      </div>
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="javascript:history.back()">返回</a>
+        <button class="btn btn-primary" type="submit">提交举报</button>
+      </div>
+    </form>
+  </div>
+  <div class="card side-card">
+    <div class="card-pad">
+      <div class="side-label">举报处理流程</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-action">提交举报</div><div class="tl-meta">需选择对象类型与原因，附凭证更易核实</div></div>
+        <div class="tl-item"><div class="tl-action">审核员处理</div><div class="tl-meta">驳回 / 下架 / 警告扣分 / 封禁 / 移交管理员</div></div>
+        <div class="tl-item"><div class="tl-action">结果通知</div><div class="tl-meta">处置结果会通过站内消息通知举报人</div></div>
+        <div class="tl-item"><div class="tl-action">申诉</div><div class="tl-meta">被处置方可 7 天内申诉一次</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

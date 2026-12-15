@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}我的订单{% endblock %}
+{% block page_title %}我的订单{% endblock %}
+{% block page_sub %}买到的与卖出的，交易状态一目了然{% endblock %}
+
+{% block content %}
+{% if rows %}
+<div class="card list-card">
+  {% for r in rows %}
+  <div class="list-row">
+    <div class="list-main">
+      <h4>
+        <a href="{% url 'goods_detail' r.o.goods.id %}">{{ r.o.goods.title }}</a>
+        <span class="pill pill-{{ r.o.status }}">{{ r.o.get_status_display }}</span>
+        <span class="pill pill-neutral">{% if r.is_buyer %}我是买家{% else %}我是卖家{% endif %}</span>
+      </h4>
+      <p>
+        订单 {{ r.o.id }} · 金额 ¥{{ r.o.price }} ·
+        {% if r.is_buyer %}卖家 {{ r.o.seller.name }}{% else %}买家 {{ r.o.buyer.name }}{% endif %} ·
+        {{ r.o.created_at|date:"Y-m-d H:i" }}
+      </p>
+    </div>
+    <div class="list-actions">
+      {% if r.o.status == 'pending' %}
+        {% if not r.is_buyer %}
+        <form class="inline-form" method="post" action="{% url 'order_action' r.o.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="confirm">
+          <button class="btn btn-ok btn-sm" type="submit">确认订单</button>
+        </form>
+        {% endif %}
+        <form class="inline-form" method="post" action="{% url 'order_action' r.o.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="cancel">
+          <button class="btn btn-danger btn-sm" type="submit">取消</button>
+        </form>
+      {% elif r.o.status == 'confirmed' %}
+        <form class="inline-form" method="post" action="{% url 'order_action' r.o.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="complete">
+          <button class="btn btn-primary btn-sm" type="submit">
+            {% if r.is_buyer %}确认收货{% else %}确认完成{% endif %}
+          </button>
+        </form>
+        {% if not r.is_buyer %}
+        <form class="inline-form" method="post" action="{% url 'order_action' r.o.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="cancel">
+          <button class="btn btn-ghost btn-sm" type="submit">取消</button>
+        </form>
+        {% endif %}
+      {% else %}
+      <span class="chip">{{ r.o.updated_at|date:"m-d H:i" }} 更新</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty-icon">🧾</div>
+    <p>还没有订单，去市集逛逛吧</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'goods' %}">去二手市集</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}订单 {{ order.order_no }}{% endblock %}
+{% block page_title %}订单详情{% endblock %}
+{% block page_sub %}订单号 {{ order.order_no }} · {{ order.created_at|date:"Y-m-d H:i" }} 创建{% endblock %}
+
+{% block content %}
+<div class="grid-detail">
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div><h3>{{ order.product.title }}</h3><p>{{ order.get_trade_method_display }} · {{ order.trade_location }} · {{ order.trade_time|default:'时间待约定' }}</p></div>
+        <span class="pill pill-{{ order.status|pill_class }}">{{ order.get_status_display }}</span>
+      </div>
+      <div class="card-pad">
+        <div class="info-grid" style="border-top:0;padding-top:0;margin-top:0">
+          <div class="info-item"><div class="k">成交金额</div><div class="v"><span class="price">￥{{ order.amount }}</span></div></div>
+          <div class="info-item"><div class="k">买家</div><div class="v">{{ order.buyer.display_name }}</div></div>
+          <div class="info-item"><div class="k">卖家</div><div class="v">{{ order.seller.display_name }}</div></div>
+          <div class="info-item"><div class="k">备注</div><div class="v">{{ order.remark|default:'无' }}</div></div>
+        </div>
+        {% if order.cancel_reason %}
+        <div class="flash error" style="margin-top:14px">关闭原因：{{ order.cancel_reason }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>订单时间线</h3><span class="chip">{{ logs|length }} 条记录</span></div>
+      <div class="card-pad">
+        <div class="timeline">
+          {% for log in logs %}
+          <div class="tl-item">
+            <div class="tl-action">{{ log.get_to_status_display|default:log.to_status }}{% if log.role %} · {{ log.role }}{% endif %}</div>
+            <div class="tl-meta">{{ log.operator.display_name|default:'系统' }} · {{ log.created_at|date:"Y-m-d H:i" }}</div>
+            {% if log.remark %}<div class="tl-note">{{ log.remark }}</div>{% endif %}
+          </div>
+          {% empty %}
+          <div class="tl-item"><div class="tl-action">暂无日志</div></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><h3>支付记录</h3><span class="chip">模拟支付</span></div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>交易号</th><th>方式</th><th>金额</th><th>状态</th><th>时间</th></tr></thead>
+          <tbody>
+            {% for pay in payments %}
+            <tr>
+              <td>{{ pay.transaction_no }}</td>
+              <td>{{ pay.get_method_display }}</td>
+              <td>￥{{ pay.amount }}</td>
+              <td><span class="pill {% if pay.status == 'paid' %}pill-completed{% else %}pill-pending{% endif %}">{{ pay.get_status_display }}</span></td>
+              <td>{{ pay.paid_at|date:"Y-m-d H:i"|default:'-' }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="hint">暂无支付记录</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card side-card">
+      <div class="card-pad btn-stack">
+        <div class="side-label">可执行操作</div>
+        {% if is_seller and order.status == 'pending' %}
+        <form method="post" action="{% url 'order_confirm' order.order_no %}">{% csrf_token %}
+          <button class="btn btn-primary btn-block" type="submit">确认订单</button>
+        </form>
+        {% endif %}
+        {% if is_seller and order.status == 'awaiting_trade' %}
+        <form method="post" action="{% url 'order_deliver' order.order_no %}">{% csrf_token %}
+          <button class="btn btn-primary btn-block" type="submit">我已交付商品</button>
+        </form>
+        {% endif %}
+        {% if is_buyer and order.status == 'trading' %}
+        <form method="post" action="{% url 'order_complete' order.order_no %}">{% csrf_token %}
+          <button class="btn btn-ok btn-block" type="submit">确认收货</button>
+        </form>
+        {% endif %}
+        {% if order.status == 'pending' or order.status == 'awaiting_trade' %}
+        <form method="post" action="{% url 'order_cancel' order.order_no %}">
+          {% csrf_token %}
+          <input class="input" type="text" name="reason" placeholder="取消原因（选填）" style="width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px">
+          <button class="btn btn-danger btn-block" type="submit">取消订单</button>
+        </form>
+        {% endif %}
+        {% if can_review %}
+        <a class="btn btn-primary" href="{% url 'review_create' order.order_no %}">评价本次交易</a>
+        {% elif reviewed %}
+        <button class="btn btn-ghost" type="button" disabled>你已评价该订单</button>
+        {% endif %}
+        <a class="btn btn-ghost" href="{% url 'product_detail' order.product.pk %}">查看商品</a>
+        <a class="btn btn-ghost" href="{% url 'report_create' %}?target_type=product&target_id={{ order.product.pk }}">对交易发起举报</a>
+      </div>
+    </div>
+    <div class="card side-card">
+      <div class="card-pad">
+        <div class="side-label">交易提示</div>
+        <p class="hint">请在校园公共区域当面验货；确认收货后订单完成，商品将标记为已售出。</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

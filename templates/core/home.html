@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}首页{% endblock %}
+{% block page_title %}首页{% endblock %}
+{% block page_sub %}遗失、拾获、出售，一站式校园信息流转{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:16px">
+  <div class="card card-pad" style="background:linear-gradient(135deg,#4f46e5,#7c6cf6);color:#fff">
+    <h3 style="font-size:20px">丢了东西？先来这里找</h3>
+    <p style="font-size:13px;color:rgba(255,255,255,.82);margin-top:8px">发布寻物启事或招领启事，认领需要凭证与双方确认，全程留痕。</p>
+    <div class="toolbar" style="margin-top:16px">
+      <a class="btn btn-sm" href="{% url 'item_list' %}" style="background:#fff;color:#4f46e5">浏览失物信息</a>
+      <a class="btn btn-sm" href="{% url 'item_create' %}" style="background:rgba(255,255,255,.16);color:#fff">发布失物</a>
+    </div>
+  </div>
+  <div class="card card-pad" style="background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff">
+    <h3 style="font-size:20px">闲置好物，卖给同校同学</h3>
+    <p style="font-size:13px;color:rgba(255,255,255,.85);margin-top:8px">发布商品 → 下单 → 卖家确认 → 线下交易 → 确认收货 → 双向评价。</p>
+    <div class="toolbar" style="margin-top:16px">
+      <a class="btn btn-sm" href="{% url 'product_list' %}" style="background:#fff;color:#b45309">逛逛市集</a>
+      <a class="btn btn-sm" href="{% url 'product_create' %}" style="background:rgba(255,255,255,.16);color:#fff">发布商品</a>
+    </div>
+  </div>
+</div>
+
+{% if announcement %}
+<div class="banner">
+  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3 5 6v6c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+  <div><b>{{ announcement.title }}</b> · {{ announcement.content }}</div>
+</div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">平台信息</div><div class="kpi-value">{{ stats.items }}<small>条</small></div><div class="kpi-note">失物招领累计发布</div></div>
+  <div class="kpi k2"><div class="kpi-label">成功归还</div><div class="kpi-value">{{ stats.returned }}<small>件</small></div><div class="kpi-note">双方确认交接完成</div></div>
+  <div class="kpi k3"><div class="kpi-label">在售商品</div><div class="kpi-value">{{ stats.products }}<small>件</small></div><div class="kpi-note">二手市集累计上架</div></div>
+  <div class="kpi k4"><div class="kpi-label">已成交</div><div class="kpi-value">{{ stats.orders }}<small>件</small></div><div class="kpi-note">商品完成交易</div></div>
+  <div class="kpi k5"><div class="kpi-label">注册同学</div><div class="kpi-value">{{ stats.users }}<small>人</small></div><div class="kpi-note">实名校园认证</div></div>
+</div>
+
+<div class="section-title"><h3>最新失物信息</h3><a href="{% url 'item_list' %}">查看全部</a></div>
+{% if items %}
+<div class="grid-cards">
+  {% for it in items %}
+  <a class="card post-card" href="{% url 'item_detail' it.pk %}">
+    <div class="post-thumb">
+      {% if it.cover_url %}<img src="{{ it.cover_url }}" alt="{{ it.title }}">{% else %}<span class="thumb-icon">{% if it.type == 'found' %}🎒{% else %}🔍{% endif %}</span>{% endif %}
+      <div class="thumb-badges">
+        <span class="pill pill-{{ it.type }}">{{ it.get_type_display }}</span>
+        <span class="pill pill-{{ it.status|pill_class }}">{{ it.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">{{ it.title }}</div>
+      <div class="post-desc">{{ it.description }}</div>
+      <div class="post-meta"><span>{{ it.category.name }}</span><span>{{ it.campus }}</span></div>
+      <div class="post-foot"><span class="owner"><i class="mini-avatar">{{ it.publisher.initial }}</i>{{ it.publisher.display_name }}</span><span>{{ it.created_at|date:"m-d" }}</span></div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="empty"><div class="empty-icon">🗂️</div><p>还没有失物信息</p><a class="btn btn-primary btn-sm" href="{% url 'item_create' %}">发布第一条</a></div></div>
+{% endif %}
+
+<div class="section-title" style="margin-top:22px"><h3>最新二手商品</h3><a href="{% url 'product_list' %}">查看全部</a></div>
+{% if products %}
+<div class="grid-cards">
+  {% for p in products %}
+  <a class="card post-card" href="{% url 'product_detail' p.pk %}">
+    <div class="post-thumb">
+      {% if p.cover_url %}<img src="{{ p.cover_url }}" alt="{{ p.title }}">{% else %}<span class="thumb-icon">🛍️</span>{% endif %}
+      <div class="thumb-badges"><span class="pill pill-{{ p.status|pill_class }}">{{ p.get_status_display }}</span><span class="pill pill-neutral">{{ p.get_condition_display }}</span></div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">{{ p.title }}</div>
+      <div class="post-desc">{{ p.description }}</div>
+      <div class="post-foot"><span class="price">￥{{ p.price }}</span><span class="owner"><i class="mini-avatar">{{ p.seller.initial }}</i>{{ p.seller.display_name }}</span></div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="empty"><div class="empty-icon">🛍️</div><p>市集还空着</p><a class="btn btn-primary btn-sm" href="{% url 'product_create' %}">发布第一件商品</a></div></div>
+{% endif %}
+{% endblock %}

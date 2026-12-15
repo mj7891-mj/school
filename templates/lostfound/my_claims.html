@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load ui %}
+{% block title %}我的认领{% endblock %}
+{% block page_title %}我的认领{% endblock %}
+{% block page_sub %}我提交的申请与待我审批的申请分栏展示{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><div><h3>我提交的申请</h3><p>可撤回待审批的申请</p></div></div>
+    <div class="list-card">
+      {% for c in submitted %}
+      <div class="list-row">
+        <div class="list-main">
+          <h4><a href="{% url 'claim_detail' c.pk %}">{{ c.item.title }}</a>
+            <span class="pill pill-{{ c.status|pill_class }}">{{ c.get_status_display }}</span></h4>
+          <p>{{ c.proof_text|truncatechars:50 }}</p>
+          <p class="hint">{{ c.created_at|date:"Y-m-d H:i" }}{% if c.reject_reason %} · 审批意见：{{ c.reject_reason }}{% endif %}</p>
+        </div>
+        <div class="list-actions">
+          {% if c.status == 'pending' %}
+          <form method="post" action="{% url 'claim_withdraw' c.pk %}">{% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit">撤回</button>
+          </form>
+          {% elif c.status == 'approved' %}
+          <a class="btn btn-primary btn-sm" href="{% url 'claim_handover' c.pk %}">确认交接</a>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty"><p>还没有提交过认领申请</p><a class="btn btn-primary btn-sm" href="{% url 'item_list' %}">去失物招领看看</a></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><h3>待我审批</h3><p>我发布的物品收到的认领申请</p></div>
+      <span class="pill pill-pending">{{ pending_inbox }} 条待处理</span>
+    </div>
+    <div class="list-card">
+      {% for c in inbox %}
+      <div class="list-row">
+        <div class="list-main">
+          <h4><a href="{% url 'claim_detail' c.pk %}">{{ c.item.title }}</a>
+            <span class="pill pill-{{ c.status|pill_class }}">{{ c.get_status_display }}</span></h4>
+          <p>申请人 {{ c.applicant.display_name }} · {{ c.created_at|date:"m-d H:i" }}</p>
+        </div>
+        <div class="list-actions"><a class="btn btn-ghost btn-sm" href="{% url 'claim_detail' c.pk %}">查看</a></div>
+      </div>
+      {% empty %}
+      <div class="empty"><p>暂时没有收到认领申请</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}我的发布{% endblock %}
+{% block page_title %}我的发布{% endblock %}
+{% block page_sub %}我发布的信息与上架的商品{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head">
+    <div><h3>我发布的失物信息</h3><p>共 {{ items|length }} 条</p></div>
+    <a class="btn btn-primary btn-sm" href="{% url 'publish' %}?tab=item">发布新信息</a>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>标题</th><th>类型</th><th>分类</th><th>校区</th><th>状态</th><th>认领</th><th>发布时间</th><th style="width:150px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td><a class="tbl-title" href="{% url 'item_detail' it.id %}">{{ it.title }}</a></td>
+          <td>{{ it.get_type_display }}</td>
+          <td>{{ it.category }}</td>
+          <td>{{ it.campus }}</td>
+          <td><span class="pill pill-{{ it.status }}">{{ it.get_status_display }}</span></td>
+          <td>{{ it.claims.count }} 条</td>
+          <td>{{ it.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if it.status != 'completed' and it.status != 'removed' %}
+            <form class="inline-form" method="post" action="{% url 'post_close' 'item' it.id %}">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit">标记完成</button>
+            </form>
+            {% else %}
+            <span class="chip">已结束</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty"><p>还没有发布过失物信息</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <div><h3>我上架的二手商品</h3><p>共 {{ goods|length }} 件</p></div>
+    <a class="btn btn-primary btn-sm" href="{% url 'publish' %}?tab=goods">上架新商品</a>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr><th>商品</th><th>分类</th><th>价格</th><th>成色</th><th>状态</th><th>浏览</th><th>上架时间</th><th style="width:130px">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for g in goods %}
+        <tr>
+          <td><a class="tbl-title" href="{% url 'goods_detail' g.id %}">{{ g.title }}</a></td>
+          <td>{{ g.category }}</td>
+          <td>¥{{ g.price }}</td>
+          <td>{{ g.condition }}</td>
+          <td><span class="pill pill-{{ g.status }}">{{ g.get_status_display }}</span></td>
+          <td>{{ g.views }}</td>
+          <td>{{ g.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            {% if g.status == 'on_sale' %}
+            <form class="inline-form" method="post" action="{% url 'post_close' 'goods' g.id %}">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit">标记已售出</button>
+            </form>
+            {% else %}
+            <span class="chip">已结束</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty"><p>还没有上架过商品</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
